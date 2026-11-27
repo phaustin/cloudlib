@@ -28,6 +28,13 @@
    :members:
 ```
 
+## clausius
+
+```{eval-rst}
+.. automodule:: cloudlib.thermo.clausius
+   :members:
+```
+
 ## skewlib
 
 ```{eval-rst}
