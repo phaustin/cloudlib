@@ -1,11 +1,6 @@
 # Full module listing
 
-## helper_funs
 
-```{eval-rst}
-.. automodule:: cloudlib.utils.helper_funs
-   :members:
-```
 
 ## rootfinder
 
@@ -25,6 +20,13 @@
 
 ```{eval-rst}
 .. automodule:: cloudlib.thermo.thermfn
+   :members:
+```
+
+## clausius
+
+```{eval-rst}
+.. automodule:: cloudlib.thermo.clausius
    :members:
 ```
 

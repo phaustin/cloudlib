@@ -1,0 +1,282 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clausius-Clapeyron functions for cloudlib &mdash; cloudlib</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=31cb7652"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            cloudlib
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="full_listing.html">Full module listing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">cloudlib</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Clausius-Clapeyron functions for cloudlib</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/clausius_clapeyron_notes.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="clausius-clapeyron-functions-for-cloudlib">
+<h1>Clausius-Clapeyron functions for cloudlib<a class="headerlink" href="#clausius-clapeyron-functions-for-cloudlib" title="Link to this heading"></a></h1>
+<p>Notes from a Claude Code session (2026-11-26) that turned the
+Clausius-Clapeyron equation and its integral into Python and added them to
+<code class="docutils literal notranslate"><span class="pre">cloudlib.thermo.clausius</span></code>.</p>
+<section id="the-differential-equation">
+<h2>1. The differential equation<a class="headerlink" href="#the-differential-equation" title="Link to this heading"></a></h2>
+<div class="math notranslate nohighlight">
+\[
+\frac{d e^*}{d T}=\frac{L_v e^*}{R_v T^2}
+\]</div>
+<p>First version:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">dedT</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">e_star</span><span class="p">,</span> <span class="n">Lv</span><span class="o">=</span><span class="mf">2.5e6</span><span class="p">,</span> <span class="n">Rv</span><span class="o">=</span><span class="mf">461.5</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">Lv</span> <span class="o">*</span> <span class="n">e_star</span> <span class="o">/</span> <span class="p">(</span><span class="n">Rv</span> <span class="o">*</span> <span class="n">T</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>At T = 300 K and e* ≈ 3530 Pa, de*/dT ≈ 212 Pa/K. That is about a 6% increase
+in e* per kelvin.</p></li>
+<li><p>The arguments are ordered <code class="docutils literal notranslate"><span class="pre">f(T,</span> <span class="pre">e)</span></code>, so the function can go straight into
+<code class="docutils literal notranslate"><span class="pre">scipy.integrate.solve_ivp</span></code>, or into <code class="docutils literal notranslate"><span class="pre">odeint</span></code> with <code class="docutils literal notranslate"><span class="pre">tfirst=True</span></code>.</p></li>
+<li><p>Pressure appears on both sides of the equation, so <code class="docutils literal notranslate"><span class="pre">dedT</span></code> returns the same
+pressure units it is given (Pa in gives Pa/K, hPa in gives hPa/K).</p></li>
+</ul>
+</section>
+<section id="the-definite-integral-about-the-reference-point">
+<h2>2. The definite integral about the reference point<a class="headerlink" href="#the-definite-integral-about-the-reference-point" title="Link to this heading"></a></h2>
+<p>With a latent heat that is linear in temperature,
+<span class="math notranslate nohighlight">\(L_v(T) = L_{v0} + (c_{pv} - c_l)(T - T_0)\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+\ln \frac{e^*}{6.107}=\frac{L_{v 0}-\left(c_{p v}-c_l\right) T_0}{R_v}\left(\frac{1}{T_0}-\frac{1}{T}\right)+\frac{c_{p v}-c_l}{R_v} \ln \frac{T}{T_0}
+\]</div>
+<ul class="simple">
+<li><p>The 6.107 hPa reference value goes with T0 = 273.15 K (0 °C). At the true
+triple point, T0 = 273.16 K, the reference value is about 6.112 hPa
+(611.2 Pa).</p></li>
+<li><p>At 300 K, <code class="docutils literal notranslate"><span class="pre">esat</span></code> gives about 3530 Pa (35.3 hPa). Bolton’s empirical formula
+gives about 35.4 hPa.</p></li>
+</ul>
+</section>
+<section id="refactor-shared-constants-in-a-dataclass">
+<h2>3. Refactor: shared constants in a dataclass<a class="headerlink" href="#refactor-shared-constants-in-a-dataclass" title="Link to this heading"></a></h2>
+<p>The constants T0, e0, Lv0, cpv, cl and Rv were moved into a frozen dataclass
+that both functions take as an optional argument <code class="docutils literal notranslate"><span class="pre">c</span></code>. Because the class is
+frozen, a single shared <code class="docutils literal notranslate"><span class="pre">DEFAULT</span></code> instance is safe to use as the default
+argument. To change a value, make a new instance:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">triple</span> <span class="o">=</span> <span class="n">WaterConstants</span><span class="p">(</span><span class="n">T0</span><span class="o">=</span><span class="mf">273.16</span><span class="p">,</span> <span class="n">e0</span><span class="o">=</span><span class="mf">611.2</span><span class="p">)</span>
+<span class="n">esat</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">triple</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">DEFAULT</span><span class="p">,</span> <span class="n">Lv0</span><span class="o">=</span><span class="mf">2.5e6</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="switch-e0-from-hpa-to-pa">
+<h2>4. Switch e0 from hPa to Pa<a class="headerlink" href="#switch-e0-from-hpa-to-pa" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">e0</span></code> changed from 6.107 hPa to 610.7 Pa, so <code class="docutils literal notranslate"><span class="pre">esat</span></code> now returns Pa. <code class="docutils literal notranslate"><span class="pre">dedT</span></code>
+needed no code change, only its docstring.</p>
+</section>
+<section id="final-code-src-cloudlib-thermo-clausius-py">
+<h2>5. Final code (<code class="docutils literal notranslate"><span class="pre">src/cloudlib/thermo/clausius.py</span></code>)<a class="headerlink" href="#final-code-src-cloudlib-thermo-clausius-py" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WaterConstants</span><span class="p">:</span>
+    <span class="n">T0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">273.15</span>     <span class="c1"># reference temperature (K)</span>
+    <span class="n">e0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">610.7</span>      <span class="c1"># saturation vapor pressure at T0 (Pa)</span>
+    <span class="n">Lv0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.501e6</span>   <span class="c1"># latent heat of vaporization at T0 (J/kg)</span>
+    <span class="n">cpv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1870.0</span>    <span class="c1"># specific heat of water vapor, const. pressure (J/kg/K)</span>
+    <span class="n">cl</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">4190.0</span>     <span class="c1"># specific heat of liquid water (J/kg/K)</span>
+    <span class="n">Rv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">461.5</span>      <span class="c1"># gas constant for water vapor (J/kg/K)</span>
+
+
+<span class="n">DEFAULT</span> <span class="o">=</span> <span class="n">WaterConstants</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dedT</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">e_star</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">DEFAULT</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""de*/dT = Lv0 e* / (Rv T**2), in Pa/K for e_star in Pa."""</span>
+    <span class="k">return</span> <span class="n">c</span><span class="o">.</span><span class="n">Lv0</span> <span class="o">*</span> <span class="n">e_star</span> <span class="o">/</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">Rv</span> <span class="o">*</span> <span class="n">T</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">esat</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">DEFAULT</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Saturation vapor pressure (Pa) from integrated Clausius-Clapeyron."""</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">dc</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">cpv</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">cl</span>
+    <span class="n">log_ratio</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span><span class="o">.</span><span class="n">Lv0</span> <span class="o">-</span> <span class="n">dc</span> <span class="o">*</span> <span class="n">c</span><span class="o">.</span><span class="n">T0</span><span class="p">)</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">Rv</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">T0</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">T</span><span class="p">)</span>
+                 <span class="o">+</span> <span class="n">dc</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">Rv</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">T</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">T0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">c</span><span class="o">.</span><span class="n">e0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_ratio</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The module in the repo has full numpy-style docstrings and doctests.</p>
+<p>Usage:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cloudlib.thermo.clausius</span><span class="w"> </span><span class="kn">import</span> <span class="n">WaterConstants</span><span class="p">,</span> <span class="n">dedT</span><span class="p">,</span> <span class="n">esat</span>
+
+<span class="n">esat</span><span class="p">(</span><span class="mf">300.</span><span class="p">)</span>                 <span class="c1"># ~3530 Pa</span>
+<span class="n">dedT</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="n">esat</span><span class="p">(</span><span class="mf">300.</span><span class="p">))</span>     <span class="c1"># ~212 Pa/K</span>
+</pre></div>
+</div>
+</section>
+<section id="adding-the-module-to-cloudlib">
+<h2>6. Adding the module to cloudlib<a class="headerlink" href="#adding-the-module-to-cloudlib" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>New module:</strong> <code class="docutils literal notranslate"><span class="pre">src/cloudlib/thermo/clausius.py</span></code>. <code class="docutils literal notranslate"><span class="pre">thermfn.py</span></code> and the
+existing <code class="docutils literal notranslate"><span class="pre">constants</span></code> class were left untouched.</p></li>
+<li><p><strong>Tests:</strong> <code class="docutils literal notranslate"><span class="pre">test_clausius_esat_and_dedT</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/test_package.py</span></code> checks
+that:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">esat(273.15)</span></code> returns <code class="docutils literal notranslate"><span class="pre">e0</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">esat</span></code> agrees with the empirical <code class="docutils literal notranslate"><span class="pre">find_esat</span></code> to within 0.5% from 250 to
+310 K. The largest gap is about 0.36%, at 310 K.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dedT</span></code> matches a centered finite difference of <code class="docutils literal notranslate"><span class="pre">esat</span></code> at T0.</p></li>
+<li><p>A custom <code class="docutils literal notranslate"><span class="pre">WaterConstants</span></code> instance works.</p></li>
+</ul>
+</li>
+<li><p><strong>Docs:</strong> a <code class="docutils literal notranslate"><span class="pre">clausius</span></code> automodule entry was added to <code class="docutils literal notranslate"><span class="pre">full_listing.md</span></code>.</p></li>
+<li><p><strong>Result:</strong> all tests pass, including the module’s doctests.</p></li>
+</ul>
+<section id="constant-vs-temperature-dependent-latent-heat">
+<h3>Constant vs. temperature-dependent latent heat<a class="headerlink" href="#constant-vs-temperature-dependent-latent-heat" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">dedT</span></code> uses the constant <code class="docutils literal notranslate"><span class="pre">Lv0</span></code>, while <code class="docutils literal notranslate"><span class="pre">esat</span></code> integrates with Lv(T). The two are
+consistent only at T0. At 300 K, Lv(T) ≈ 2.44e6 J/kg, about 2.5% below <code class="docutils literal notranslate"><span class="pre">Lv0</span></code>,
+so <code class="docutils literal notranslate"><span class="pre">dedT(300,</span> <span class="pre">esat(300))</span></code> is about 2.5% larger than the true slope of <code class="docutils literal notranslate"><span class="pre">esat</span></code>.
+For this reason, the finite-difference test is evaluated at T0. Passing
+Lv(T) to <code class="docutils literal notranslate"><span class="pre">dedT</span></code> would make the two consistent at all temperatures.</p>
+</section>
+<section id="two-sets-of-constants">
+<h3>Two sets of constants<a class="headerlink" href="#two-sets-of-constants" title="Link to this heading"></a></h3>
+<p>The default constants here differ slightly from the existing
+<code class="docutils literal notranslate"><span class="pre">cloudlib.thermo.constants</span></code> class, whose <code class="docutils literal notranslate"><span class="pre">es0</span></code> is 6.112 hPa at the triple point
+<code class="docutils literal notranslate"><span class="pre">Tp</span></code> = 273.16 K. Here, <code class="docutils literal notranslate"><span class="pre">e0</span></code> is 610.7 Pa at 273.15 K.</p>
+</section>
+</section>
+<section id="saturation-mixing-ratio-and-its-rate-of-change">
+<h2>7. Saturation mixing ratio and its rate of change<a class="headerlink" href="#saturation-mixing-ratio-and-its-rate-of-change" title="Link to this heading"></a></h2>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{aligned}
+w_s &amp;= \epsilon \frac{e_s}{p} \\
+\frac{d w_s}{d t} &amp;=\epsilon \left [ \frac{1}{p} \frac{d e_s}{d T} \frac{d T}{d t} - \frac{e_s}{p^2} \frac{d p}{d t} \right ]
+\end{aligned}
+\end{split}\]</div>
+<p>These were added to <code class="docutils literal notranslate"><span class="pre">clausius.py</span></code>. They get e_s and de_s/dT from <code class="docutils literal notranslate"><span class="pre">esat</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dedT</span></code>, so the same <code class="docutils literal notranslate"><span class="pre">WaterConstants</span></code> instance controls all four functions.
+ε (Rd/Rv = 0.622) is a keyword argument because it isn’t in
+<code class="docutils literal notranslate"><span class="pre">WaterConstants</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">ws</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.622</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">DEFAULT</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Saturation mixing ratio (kg/kg), p in Pa."""</span>
+    <span class="k">return</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">esat</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dws_dt</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">dTdt</span><span class="p">,</span> <span class="n">dpdt</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.622</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">DEFAULT</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""dw_s/dt (kg/kg/s), dTdt in K/s, dpdt in Pa/s."""</span>
+    <span class="n">es</span> <span class="o">=</span> <span class="n">esat</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">eps</span> <span class="o">*</span> <span class="p">(</span><span class="n">dedT</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="o">*</span> <span class="n">dTdt</span> <span class="o">/</span> <span class="n">p</span> <span class="o">-</span> <span class="n">es</span> <span class="o">*</span> <span class="n">dpdt</span> <span class="o">/</span> <span class="n">p</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Example:</strong> a parcel at 300 K and 1000 hPa, rising at 1 m/s and cooling at
+the dry adiabatic rate, so dT/dt = −9.8e-3 K/s and dp/dt = −ρgw ≈ −11.4 Pa/s:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ws</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">)</span>                       <span class="c1"># 0.02195 kg/kg (~22 g/kg)</span>
+<span class="n">dws_dt</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.0098</span><span class="p">,</span> <span class="o">-</span><span class="mf">11.4</span><span class="p">)</span>   <span class="c1"># -1.045e-5 kg/kg/s</span>
+</pre></div>
+</div>
+<p>w_s drops by about 0.6 g/kg per minute. Cooling lowers w_s, and falling
+pressure raises it partly back up. The cooling term wins.</p>
+<p>Because <code class="docutils literal notranslate"><span class="pre">dws_dt</span></code> uses <code class="docutils literal notranslate"><span class="pre">dedT</span></code>, it carries the same constant-latent-heat
+bias, about 2.5% at 300 K.</p>
+<p><strong>Tests:</strong> <code class="docutils literal notranslate"><span class="pre">test_clausius_ws_and_dws_dt</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/test_package.py</span></code> checks
+that:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ws</span></code> equals ε·e_s/p.</p></li>
+<li><p>At T0, <code class="docutils literal notranslate"><span class="pre">dws_dt</span></code> matches a centered finite difference of <code class="docutils literal notranslate"><span class="pre">ws</span></code> along a path
+where both temperature and pressure change.</p></li>
+<li><p>With temperature held fixed, <code class="docutils literal notranslate"><span class="pre">dws_dt</span></code> reduces to −w_s·(dp/dt)/p.</p></li>
+</ul>
+<p>All 9 tests pass, including the doctests.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Phil Austin.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

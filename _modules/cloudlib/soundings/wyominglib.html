@@ -12,7 +12,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ce990535"></script>
+      <script src="../../../_static/documentation_options.js?v=31cb7652"></script>
       <script src="../../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -219,8 +219,7 @@
             <span class="n">theLine</span> <span class="o">=</span> <span class="n">all_lines</span><span class="p">[</span><span class="n">count</span><span class="p">]</span>
         <span class="n">header_names</span><span class="o">=</span><span class="n">all_lines</span><span class="p">[</span><span class="n">count</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
     <span class="k">except</span> <span class="ne">IndexError</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"no column header line found in sounding"</span><span class="p">)</span>
-        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"no column header line found in sounding"</span><span class="p">)</span>
     <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1">#go to unit names</span>
     <span class="n">unit_names</span><span class="o">=</span><span class="n">all_lines</span><span class="p">[</span><span class="n">count</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
     <span class="n">count</span><span class="o">+=</span><span class="mi">2</span>  <span class="c1">#skip a row of ------</span>
@@ -235,9 +234,7 @@
                     <span class="n">es</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">dataFields</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="mf">273.15</span><span class="p">)</span><span class="o">*</span><span class="mf">0.01</span>  <span class="c1">#get vapor pressure from dewpoint in hPa</span>
                     <span class="n">dataFields</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">con</span><span class="o">.</span><span class="n">eps</span><span class="o">*</span><span class="n">es</span><span class="o">/</span><span class="p">(</span><span class="n">dataFields</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">es</span><span class="p">))</span><span class="o">*</span><span class="mf">1.e3</span>   <span class="c1">#g/kg</span>
                 <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="s1">'trouble converting dataFields to float'</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="n">dataFields</span><span class="p">)</span>
-                    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'trouble converting dataFields to float: </span><span class="si">{</span><span class="n">dataFields</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
                 <span class="n">data_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dataFields</span><span class="p">)</span>
                 <span class="c1">#</span>
                 <span class="c1"># get the next line</span>
@@ -294,13 +291,124 @@
     <span class="k">return</span> <span class="n">attr_dict</span><span class="p">,</span><span class="n">sounding_dict</span></div>
 
     
+<span class="c1">#</span>
+<span class="c1"># the Wyoming site retired http://weather.uwyo.edu/cgi-bin/sounding in 2025;</span>
+<span class="c1"># the replacement returns one sounding per request (404 if none at that time)</span>
+<span class="c1">#</span>
+<span class="n">WYOMING_URL</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"https://weather.uwyo.edu/wsgi/sounding?"</span>
+               <span class="s2">"datetime=</span><span class="si">{time}</span><span class="s2">&amp;id=</span><span class="si">{station}</span><span class="s2">&amp;type=TEXT:LIST"</span><span class="p">)</span>
+
+<span class="n">REQUEST_PAUSE</span> <span class="o">=</span> <span class="mf">1.0</span>     <span class="c1"># seconds between requests -- the site rate limits</span>
+<span class="n">RETRY_WAITS</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>   <span class="c1"># backoff after a 503 "Too Busy"</span>
+
+<div class="viewcode-block" id="get_with_retry">
+<a class="viewcode-back" href="../../../full_listing.html#cloudlib.soundings.wyominglib.get_with_retry">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_with_retry</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    GET url, pausing between requests and backing off when the</span>
+<span class="sd">    Wyoming server answers 503 Too Busy or drops the connection.</span>
+<span class="sd">    The server closes the connection after each reply, so no Session is used.</span>
+<span class="sd">    """</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">REQUEST_PAUSE</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">wait</span> <span class="ow">in</span> <span class="n">RETRY_WAITS</span> <span class="o">+</span> <span class="p">(</span><span class="kc">None</span><span class="p">,):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">503</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">response</span>
+            <span class="n">problem</span> <span class="o">=</span> <span class="s2">"server busy (503)"</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">ConnectionError</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="n">Timeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">wait</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="n">problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"connection problem (</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">err</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">if</span> <span class="n">wait</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">response</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wyoming </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">, retrying in </span><span class="si">{</span><span class="n">wait</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="sounding_times">
+<a class="viewcode-back" href="../../../full_listing.html#cloudlib.soundings.wyominglib.sounding_times">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sounding_times</span><span class="p">(</span><span class="n">input_dict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Turn the year/month/start/stop fields of input_dict into a list of</span>
+<span class="sd">    utc datetimes to request.  start and stop are 'DDHH' strings</span>
+<span class="sd">    (inclusive); hours defaults to the synoptic times (0, 12) and can</span>
+<span class="sd">    be overridden with an optional 'hours' entry, e.g. hours=(0,6,12,18)</span>
+<span class="sd">    """</span>
+    <span class="n">year</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">input_dict</span><span class="p">[</span><span class="s1">'year'</span><span class="p">])</span>
+    <span class="n">month</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">input_dict</span><span class="p">[</span><span class="s1">'month'</span><span class="p">])</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_time</span><span class="p">(</span><span class="n">ddhh</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span><span class="p">,</span><span class="n">month</span><span class="p">,</span><span class="nb">int</span><span class="p">(</span><span class="n">ddhh</span><span class="p">[:</span><span class="mi">2</span><span class="p">]),</span><span class="nb">int</span><span class="p">(</span><span class="n">ddhh</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">4</span><span class="p">]),</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">tz</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+    <span class="n">start</span><span class="o">=</span><span class="n">to_time</span><span class="p">(</span><span class="n">input_dict</span><span class="p">[</span><span class="s1">'start'</span><span class="p">])</span>
+    <span class="n">stop</span><span class="o">=</span><span class="n">to_time</span><span class="p">(</span><span class="n">input_dict</span><span class="p">[</span><span class="s1">'stop'</span><span class="p">])</span>
+    <span class="n">hours</span><span class="o">=</span><span class="nb">set</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">input_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'hours'</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">12</span><span class="p">)))</span>
+    <span class="n">times</span><span class="o">=</span><span class="p">[]</span>
+    <span class="n">the_time</span><span class="o">=</span><span class="n">start</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">hour</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">the_time</span> <span class="o">&lt;=</span> <span class="n">stop</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">the_time</span> <span class="o">&gt;=</span> <span class="n">start</span> <span class="ow">and</span> <span class="n">the_time</span><span class="o">.</span><span class="n">hour</span> <span class="ow">in</span> <span class="n">hours</span><span class="p">:</span>
+            <span class="n">times</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">the_time</span><span class="p">)</span>
+        <span class="n">the_time</span> <span class="o">+=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">times</span></div>
+
+
+<div class="viewcode-block" id="make_frame">
+<a class="viewcode-back" href="../../../full_listing.html#cloudlib.soundings.wyominglib.make_frame">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_frame</span><span class="p">(</span><span class="n">html_doc</span><span class="p">,</span> <span class="n">the_time</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    turn a single-sounding page from the wyoming wsgi site into a dataframe</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    html_doc : str</span>
+<span class="sd">        page returned by WYOMING_URL</span>
+
+<span class="sd">    the_time : datetime</span>
+<span class="sd">        sounding time (used for the header)</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    attr_dict : dict</span>
+<span class="sd">        dictionary with ['header', 'site_id','longitude','latitude', 'elevation', 'units']</span>
+
+<span class="sd">    df : DataFrame</span>
+<span class="sd">        sounding with the same columns as the old cgi-bin pages</span>
+<span class="sd">        (wind speed sped in m/s is converted to sknt in knots)</span>
+<span class="sd">    """</span>
+    <span class="n">soup</span><span class="o">=</span><span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">html_doc</span><span class="p">,</span><span class="s1">'html.parser'</span><span class="p">)</span>
+    <span class="n">pre</span><span class="o">=</span><span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'pre'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pre</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no sounding table found for </span><span class="si">{</span><span class="n">the_time</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">,</span><span class="n">units</span><span class="o">=</span><span class="n">parse_data</span><span class="p">(</span><span class="n">pre</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s1">'sped'</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">idx</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">'sped'</span><span class="p">)</span>
+        <span class="n">df</span><span class="p">[</span><span class="s1">'sped'</span><span class="p">]</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'sped'</span><span class="p">]</span><span class="o">*</span><span class="mf">3600.</span><span class="o">/</span><span class="mf">1852.</span><span class="p">)</span>   <span class="c1"># m/s -&gt; knots</span>
+        <span class="n">df</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s1">'sped'</span><span class="p">:</span><span class="s1">'sknt'</span><span class="p">})</span>
+        <span class="n">units</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">=</span><span class="s1">'knot'</span>
+    <span class="n">indices</span><span class="o">=</span><span class="p">{}</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">'tr'</span><span class="p">):</span>
+        <span class="n">cells</span><span class="o">=</span><span class="p">[</span><span class="n">td</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">td</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">'td'</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">indices</span><span class="p">[</span><span class="n">cells</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">=</span><span class="n">cells</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">h1</span><span class="o">=</span><span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'h1'</span><span class="p">)</span><span class="o">.</span><span class="n">text</span>
+    <span class="n">site_id</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Station\s+(\S+)'</span><span class="p">,</span><span class="n">h1</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">h3</span><span class="o">=</span><span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'h3'</span><span class="p">)</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">h3</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">if</span> <span class="n">h3</span> <span class="k">else</span> <span class="s1">''</span>
+    <span class="n">header</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">site_id</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> Observations at </span><span class="si">{</span><span class="n">the_time</span><span class="si">:</span><span class="s2">%HZ %d %b %Y</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">attr_dict</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s1">';'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">units</span><span class="p">),</span><span class="n">site_id</span><span class="o">=</span><span class="n">site_id</span><span class="p">,</span>
+                   <span class="n">latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="s1">'SLAT'</span><span class="p">]),</span><span class="n">longitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="s1">'SLON'</span><span class="p">]),</span>
+                   <span class="n">elevation</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="s1">'SELV'</span><span class="p">]),</span><span class="n">header</span><span class="o">=</span><span class="n">header</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">attr_dict</span><span class="p">,</span><span class="n">df</span></div>
+
+
 <div class="viewcode-block" id="write_soundings">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.soundings.wyominglib.write_soundings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">write_soundings</span><span class="p">(</span><span class="n">input_dict</span><span class="p">,</span><span class="n">outputdir</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    function to test downloading a sounding</span>
-<span class="sd">    from http://weather.uwyo.edu/cgi-bin/sounding and</span>
-<span class="sd">    creating an folder soundings and metadata</span>
+<span class="sd">    function to download soundings from the Wyoming upper air site</span>
+<span class="sd">    (https://weather.uwyo.edu/wsgi/sounding) and write them, plus</span>
+<span class="sd">    a metadata.json file, to a folder</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -309,6 +417,9 @@
 <span class="sd">       dictionary with fields needed to specify the sounding</span>
 <span class="sd">       i.e.</span>
 <span class="sd">       dict(region='naconf',year='2017',month='7',start='0100',stop='1800',station='72451')</span>
+<span class="sd">       start and stop are DDHH (inclusive).  region is no longer needed by the</span>
+<span class="sd">       site but is kept for compatibility.  An optional hours=(0,6,12,18) entry</span>
+<span class="sd">       changes which hours are requested (default 0 and 12 UTC)</span>
 
 <span class="sd">    outputdir: string</span>
 <span class="sd">       path to directory that will hold the csv sounding files</span>
@@ -321,31 +432,23 @@
 <span class="sd">    """</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_dict</span><span class="si">=}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">url_template</span><span class="o">=</span><span class="p">(</span><span class="s2">"http://weather.uwyo.edu/cgi-bin/sounding?"</span>
-              <span class="s2">"region=</span><span class="si">{region:s}</span><span class="s2">"</span>
-              <span class="s2">"&amp;TYPE=TEXT%3ALIST"</span>
-              <span class="s2">"&amp;YEAR=</span><span class="si">{year:s}</span><span class="s2">"</span>
-              <span class="s2">"&amp;MONTH=</span><span class="si">{month:s}</span><span class="s2">"</span>
-              <span class="s2">"&amp;FROM=</span><span class="si">{start:s}</span><span class="s2">"</span>
-              <span class="s2">"&amp;TO=</span><span class="si">{stop:s}</span><span class="s2">"</span>
-              <span class="s2">"&amp;STNM=</span><span class="si">{station:s}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">url</span><span class="o">=</span><span class="n">url_template</span><span class="o">.</span><span class="n">format_map</span><span class="p">(</span><span class="n">input_dict</span><span class="p">)</span>
-    <span class="n">do_web</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="n">backup_file</span><span class="o">=</span><span class="s1">'backup.txt'</span>
-    <span class="k">if</span> <span class="n">do_web</span><span class="p">:</span>
-        <span class="n">html_doc</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">text</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">html_doc</span><span class="p">)</span><span class="si">=}</span><span class="s2"> from write_soundings"</span><span class="p">)</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">backup_file</span><span class="p">,</span><span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">html_doc</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">html_doc</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2000</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s1">'debug: short html_doc, something went wrong:'</span><span class="p">,</span><span class="n">html_doc</span><span class="p">)</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">backup_file</span><span class="p">,</span><span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="n">html_doc</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-
-    <span class="n">attr_dict</span><span class="p">,</span><span class="n">sounding_dict</span> <span class="o">=</span> <span class="n">make_frames</span><span class="p">(</span><span class="n">html_doc</span><span class="p">)</span>
-    <span class="n">attr_dict</span><span class="p">[</span><span class="s1">'history'</span><span class="p">]</span><span class="o">=</span><span class="s2">"written by test_requests.py"</span>
+    <span class="n">sounding_dict</span><span class="o">=</span><span class="n">OrderedDict</span><span class="p">()</span>
+    <span class="n">attr_dict</span><span class="o">=</span><span class="kc">None</span>
+    <span class="k">for</span> <span class="n">the_time</span> <span class="ow">in</span> <span class="n">sounding_times</span><span class="p">(</span><span class="n">input_dict</span><span class="p">):</span>
+        <span class="n">url</span><span class="o">=</span><span class="n">WYOMING_URL</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">the_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">),</span>
+                               <span class="n">station</span><span class="o">=</span><span class="n">input_dict</span><span class="p">[</span><span class="s1">'station'</span><span class="p">])</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">get_with_retry</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
+            <span class="k">continue</span>   <span class="c1"># no sounding at this time</span>
+        <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+        <span class="n">attrs</span><span class="p">,</span> <span class="n">df</span> <span class="o">=</span> <span class="n">make_frame</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">the_time</span><span class="p">)</span>
+        <span class="n">sounding_dict</span><span class="p">[</span><span class="n">the_time</span><span class="p">]</span><span class="o">=</span><span class="n">df</span>
+        <span class="k">if</span> <span class="n">attr_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">attr_dict</span> <span class="o">=</span> <span class="n">attrs</span>
+    <span class="k">if</span> <span class="n">attr_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no soundings found at </span><span class="si">{</span><span class="n">WYOMING_URL</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">input_dict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"downloaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sounding_dict</span><span class="p">)</span><span class="si">}</span><span class="s2"> soundings"</span><span class="p">)</span>
+    <span class="n">attr_dict</span><span class="p">[</span><span class="s1">'history'</span><span class="p">]</span><span class="o">=</span><span class="s2">"written by cloudlib.soundings.wyominglib.write_soundings"</span>
     <span class="n">key_list</span><span class="o">=</span><span class="p">[</span><span class="s1">'header'</span><span class="p">,</span> <span class="s1">'site_id'</span><span class="p">,</span><span class="s1">'longitude'</span><span class="p">,</span><span class="s1">'latitude'</span><span class="p">,</span> <span class="s1">'elevation'</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span><span class="s1">'history'</span><span class="p">]</span>
     <span class="c1">#pdb.set_trace()</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">outputdir</span><span class="p">)</span>

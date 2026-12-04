@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ce990535"></script>
+      <script src="_static/documentation_options.js?v=31cb7652"></script>
       <script src="_static/doctools.js?v=9a2dae69"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -43,14 +43,6 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Full module listing</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#module-cloudlib.utils.helper_funs">helper_funs</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#cloudlib.utils.helper_funs.formatvar"><code class="docutils literal notranslate"><span class="pre">formatvar()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cloudlib.utils.helper_funs.test_scalar"><code class="docutils literal notranslate"><span class="pre">test_scalar()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cloudlib.utils.helper_funs.make_tuple"><code class="docutils literal notranslate"><span class="pre">make_tuple()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cloudlib.utils.helper_funs.find_centers"><code class="docutils literal notranslate"><span class="pre">find_centers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cloudlib.utils.helper_funs.nudge"><code class="docutils literal notranslate"><span class="pre">nudge()</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="#module-cloudlib.thermo.rootfinder">rootfinder</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.rootfinder.BracketError"><code class="docutils literal notranslate"><span class="pre">BracketError</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.rootfinder.find_interval"><code class="docutils literal notranslate"><span class="pre">find_interval()</span></code></a></li>
@@ -90,6 +82,22 @@
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.thermfn.test_therm"><code class="docutils literal notranslate"><span class="pre">test_therm()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#module-cloudlib.thermo.clausius">clausius</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants"><code class="docutils literal notranslate"><span class="pre">WaterConstants</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.T0"><code class="docutils literal notranslate"><span class="pre">WaterConstants.T0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.e0"><code class="docutils literal notranslate"><span class="pre">WaterConstants.e0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.Lv0"><code class="docutils literal notranslate"><span class="pre">WaterConstants.Lv0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.cpv"><code class="docutils literal notranslate"><span class="pre">WaterConstants.cpv</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.cl"><code class="docutils literal notranslate"><span class="pre">WaterConstants.cl</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants.Rv"><code class="docutils literal notranslate"><span class="pre">WaterConstants.Rv</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.clausius.dedT"><code class="docutils literal notranslate"><span class="pre">dedT()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.clausius.esat"><code class="docutils literal notranslate"><span class="pre">esat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.clausius.ws"><code class="docutils literal notranslate"><span class="pre">ws()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.thermo.clausius.dws_dt"><code class="docutils literal notranslate"><span class="pre">dws_dt()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#module-cloudlib.skewT.skewlib">skewlib</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.skewT.skewlib.makeSkewDry"><code class="docutils literal notranslate"><span class="pre">makeSkewDry()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.skewT.skewlib.plot_test"><code class="docutils literal notranslate"><span class="pre">plot_test()</span></code></a></li>
@@ -106,6 +114,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.parse_header"><code class="docutils literal notranslate"><span class="pre">parse_header()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.parse_data"><code class="docutils literal notranslate"><span class="pre">parse_data()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.make_frames"><code class="docutils literal notranslate"><span class="pre">make_frames()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.get_with_retry"><code class="docutils literal notranslate"><span class="pre">get_with_retry()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.sounding_times"><code class="docutils literal notranslate"><span class="pre">sounding_times()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.make_frame"><code class="docutils literal notranslate"><span class="pre">make_frame()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.write_soundings"><code class="docutils literal notranslate"><span class="pre">write_soundings()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cloudlib.soundings.wyominglib.read_soundings"><code class="docutils literal notranslate"><span class="pre">read_soundings()</span></code></a></li>
 </ul>
@@ -154,91 +165,6 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="full-module-listing">
 <h1>Full module listing<a class="headerlink" href="#full-module-listing" title="Link to this heading"></a></h1>
-<section id="module-cloudlib.utils.helper_funs">
-<span id="helper-funs"></span><h2>helper_funs<a class="headerlink" href="#module-cloudlib.utils.helper_funs" title="Link to this heading"></a></h2>
-<dl class="py function">
-<dt class="sig sig-object py" id="cloudlib.utils.helper_funs.formatvar">
-<span class="sig-prename descclassname"><span class="pre">cloudlib.utils.helper_funs.</span></span><span class="sig-name descname"><span class="pre">formatvar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fmtstring</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'{:5.2f}'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/utils/helper_funs.html#formatvar"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.utils.helper_funs.formatvar" title="Link to this definition"></a></dt>
-<dd><p>given a formatting string, return a closure that
-takes a single number and returns a string created
-using that format</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>(</strong><strong>optional</strong><strong>)</strong> (<em>fmtstring</em>) – desired format for numeric variable</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="cloudlib.utils.helper_funs.test_scalar">
-<span class="sig-prename descclassname"><span class="pre">cloudlib.utils.helper_funs.</span></span><span class="sig-name descname"><span class="pre">test_scalar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/utils/helper_funs.html#test_scalar"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.utils.helper_funs.test_scalar" title="Link to this definition"></a></dt>
-<dd><p>return true if every argument is a scalar</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>args</strong> (<em>list</em><em> of </em><em>arguments</em>) – any number of comma-separated vector/scalar arguments</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>isscalar</strong> – true if every argument is type np.scalar</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bool</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="cloudlib.utils.helper_funs.make_tuple">
-<span class="sig-prename descclassname"><span class="pre">cloudlib.utils.helper_funs.</span></span><span class="sig-name descname"><span class="pre">make_tuple</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tupname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'values'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/utils/helper_funs.html#make_tuple"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.utils.helper_funs.make_tuple" title="Link to this definition"></a></dt>
-<dd><p>make a named tuple from a dictionary</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>in_dict</strong> (<em>dictionary</em>) – Any python object with key/value pairs</p></li>
-<li><p><strong>tupname</strong> (<em>string</em>) – optional name for the new namedtuple type</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>the_tup</strong> – named tuple with keys as attributes</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>namedtuple</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="cloudlib.utils.helper_funs.find_centers">
-<span class="sig-prename descclassname"><span class="pre">cloudlib.utils.helper_funs.</span></span><span class="sig-name descname"><span class="pre">find_centers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/utils/helper_funs.html#find_centers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.utils.helper_funs.find_centers" title="Link to this definition"></a></dt>
-<dd><p>return a vector of bin centers given the bin edges</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<em>numpy 1-d vector</em>) – vector of edges of bins</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>center</strong> – vector of centers of bins</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>numpy 1-d vector</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="cloudlib.utils.helper_funs.nudge">
-<span class="sig-prename descclassname"><span class="pre">cloudlib.utils.helper_funs.</span></span><span class="sig-name descname"><span class="pre">nudge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Vec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/utils/helper_funs.html#nudge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.utils.helper_funs.nudge" title="Link to this definition"></a></dt>
-<dd><p>Returns an array with the same entires as Vec (1D array), except
-all entries that are equal (within a tolerance) are “nudged” (one of the
-entires is increased by a percentage).</p>
-<p>Tests
-- - - -
-&gt;&gt;&gt; p = np.array([1.,1.,2.,3.,3.,4.])
-&gt;&gt;&gt; pnew = nudge(p)
-&gt;&gt;&gt; ptest = np.array([1, 1.001, 2, 3, 3.001, 4])
-&gt;&gt;&gt; np.alltrue(abs(ptest - pnew)) &lt; 1.e-8
-True</p>
-</dd></dl>
-
-</section>
 <section id="module-cloudlib.thermo.rootfinder">
 <span id="rootfinder"></span><h2>rootfinder<a class="headerlink" href="#module-cloudlib.thermo.rootfinder" title="Link to this heading"></a></h2>
 <p>Two convenience functions for rootfinding</p>
@@ -1007,6 +933,214 @@ parcel assuming saturation</p>
 </dd></dl>
 
 </section>
+<section id="module-cloudlib.thermo.clausius">
+<span id="clausius"></span><h2>clausius<a class="headerlink" href="#module-cloudlib.thermo.clausius" title="Link to this heading"></a></h2>
+<p>Clausius-Clapeyron equation and its integral for saturation vapor
+pressure over liquid water.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cloudlib.thermo.clausius.</span></span><span class="sig-name descname"><span class="pre">WaterConstants</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">273.15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">610.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Lv0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2501000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1870.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cl</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4190.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Rv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">461.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/thermo/clausius.html#WaterConstants"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants" title="Link to this definition"></a></dt>
+<dd><p>Thermodynamic constants for water (SI units).</p>
+<p>Frozen, so a single instance can be shared safely. To change a value,
+make a new instance, e.g. <code class="docutils literal notranslate"><span class="pre">WaterConstants(T0=273.16,</span> <span class="pre">e0=611.2)</span></code>
+or <code class="docutils literal notranslate"><span class="pre">dataclasses.replace(DEFAULT,</span> <span class="pre">Lv0=2.5e6)</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.T0">
+<span class="sig-name descname"><span class="pre">T0</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.T0" title="Link to this definition"></a></dt>
+<dd><p>Reference temperature (K)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.e0">
+<span class="sig-name descname"><span class="pre">e0</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.e0" title="Link to this definition"></a></dt>
+<dd><p>Saturation vapor pressure at T0 (Pa)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.Lv0">
+<span class="sig-name descname"><span class="pre">Lv0</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.Lv0" title="Link to this definition"></a></dt>
+<dd><p>Latent heat of vaporization at T0 (J/kg)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.cpv">
+<span class="sig-name descname"><span class="pre">cpv</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.cpv" title="Link to this definition"></a></dt>
+<dd><p>Specific heat of water vapor at constant pressure (J/kg/K)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.cl">
+<span class="sig-name descname"><span class="pre">cl</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.cl" title="Link to this definition"></a></dt>
+<dd><p>Specific heat of liquid water (J/kg/K)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.WaterConstants.Rv">
+<span class="sig-name descname"><span class="pre">Rv</span></span><a class="headerlink" href="#cloudlib.thermo.clausius.WaterConstants.Rv" title="Link to this definition"></a></dt>
+<dd><p>Gas constant for water vapor (J/kg/K)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.dedT">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.thermo.clausius.</span></span><span class="sig-name descname"><span class="pre">dedT</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_star</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WaterConstants(T0=273.15,</span> <span class="pre">e0=610.7,</span> <span class="pre">Lv0=2501000.0,</span> <span class="pre">cpv=1870.0,</span> <span class="pre">cl=4190.0,</span> <span class="pre">Rv=461.5)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/thermo/clausius.html#dedT"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.thermo.clausius.dedT" title="Link to this definition"></a></dt>
+<dd><p>Clausius-Clapeyron equation:</p>
+<blockquote>
+<div><p>de*/dT = Lv e* / (Rv T**2)</p>
+</div></blockquote>
+<p>Uses the constant latent heat c.Lv0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>T</strong> (<em>float</em><em> or </em><em>array</em>) – Temperature (K)</p></li>
+<li><p><strong>e_star</strong> (<em>float</em><em> or </em><em>array</em>) – Saturation vapor pressure (Pa)</p></li>
+<li><p><strong>c</strong> (<a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants" title="cloudlib.thermo.clausius.WaterConstants"><em>WaterConstants</em></a>) – Constants to use, default DEFAULT</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>de*/dT (Pa/K)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or array</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dedT</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">3530.</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="go">212.6</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.esat">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.thermo.clausius.</span></span><span class="sig-name descname"><span class="pre">esat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WaterConstants(T0=273.15,</span> <span class="pre">e0=610.7,</span> <span class="pre">Lv0=2501000.0,</span> <span class="pre">cpv=1870.0,</span> <span class="pre">cl=4190.0,</span> <span class="pre">Rv=461.5)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/thermo/clausius.html#esat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.thermo.clausius.esat" title="Link to this definition"></a></dt>
+<dd><p>Saturation vapor pressure from the integrated Clausius-Clapeyron
+equation with Lv(T) = Lv0 + (cpv - cl)(T - T0):</p>
+<blockquote>
+<div><dl class="simple">
+<dt>ln(e*/e0) = (Lv0 - (cpv - cl) T0)/Rv * (1/T0 - 1/T)</dt><dd><ul class="simple">
+<li><p>(cpv - cl)/Rv * ln(T/T0)</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>T</strong> (<em>float</em><em> or </em><em>array</em>) – Temperature (K)</p></li>
+<li><p><strong>c</strong> (<a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants" title="cloudlib.thermo.clausius.WaterConstants"><em>WaterConstants</em></a>) – Constants to use, default DEFAULT</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>e* (Pa)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or array</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">esat</span><span class="p">(</span><span class="mf">273.15</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="go">610.7</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.ws">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.thermo.clausius.</span></span><span class="sig-name descname"><span class="pre">ws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.622</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WaterConstants(T0=273.15,</span> <span class="pre">e0=610.7,</span> <span class="pre">Lv0=2501000.0,</span> <span class="pre">cpv=1870.0,</span> <span class="pre">cl=4190.0,</span> <span class="pre">Rv=461.5)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/thermo/clausius.html#ws"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.thermo.clausius.ws" title="Link to this definition"></a></dt>
+<dd><p>Saturation mixing ratio:</p>
+<blockquote>
+<div><p>w_s = eps * e_s / p</p>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>T</strong> (<em>float</em><em> or </em><em>array</em>) – Temperature (K)</p></li>
+<li><p><strong>p</strong> (<em>float</em><em> or </em><em>array</em>) – Pressure (Pa)</p></li>
+<li><p><strong>eps</strong> (<em>float</em>) – Rd/Rv, default 0.622</p></li>
+<li><p><strong>c</strong> (<a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants" title="cloudlib.thermo.clausius.WaterConstants"><em>WaterConstants</em></a>) – Constants passed to esat, default DEFAULT</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>w_s (kg/kg)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or array</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">ws</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">)),</span> <span class="mi">5</span><span class="p">)</span>
+<span class="go">0.02195</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.thermo.clausius.dws_dt">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.thermo.clausius.</span></span><span class="sig-name descname"><span class="pre">dws_dt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dTdt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpdt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.622</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WaterConstants(T0=273.15,</span> <span class="pre">e0=610.7,</span> <span class="pre">Lv0=2501000.0,</span> <span class="pre">cpv=1870.0,</span> <span class="pre">cl=4190.0,</span> <span class="pre">Rv=461.5)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/thermo/clausius.html#dws_dt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.thermo.clausius.dws_dt" title="Link to this definition"></a></dt>
+<dd><p>Time rate of change of the saturation mixing ratio:</p>
+<blockquote>
+<div><p>dw_s/dt = eps * [ (1/p) (de_s/dT) (dT/dt) - (e_s/p**2) (dp/dt) ]</p>
+</div></blockquote>
+<p>de_s/dT comes from dedT, which uses the constant latent heat c.Lv0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>T</strong> (<em>float</em><em> or </em><em>array</em>) – Temperature (K)</p></li>
+<li><p><strong>p</strong> (<em>float</em><em> or </em><em>array</em>) – Pressure (Pa)</p></li>
+<li><p><strong>dTdt</strong> (<em>float</em><em> or </em><em>array</em>) – Rate of temperature change (K/s)</p></li>
+<li><p><strong>dpdt</strong> (<em>float</em><em> or </em><em>array</em>) – Rate of pressure change (Pa/s)</p></li>
+<li><p><strong>eps</strong> (<em>float</em>) – Rd/Rv, default 0.622</p></li>
+<li><p><strong>c</strong> (<a class="reference internal" href="#cloudlib.thermo.clausius.WaterConstants" title="cloudlib.thermo.clausius.WaterConstants"><em>WaterConstants</em></a>) – Constants passed to esat and dedT, default DEFAULT</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dw_s/dt (kg/kg/s)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or array</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Parcel at 300 K, 1000 hPa, rising at 1 m/s and cooling dry adiabatically:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">dws_dt</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">0.0098</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">11.4</span><span class="p">))</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">-1.045e-05</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
 <section id="module-cloudlib.skewT.skewlib">
 <span id="skewlib"></span><h2>skewlib<a class="headerlink" href="#module-cloudlib.skewT.skewlib" title="Link to this heading"></a></h2>
 <p>construct a skewT - ln P diagram with dry adiabats</p>
@@ -1182,17 +1316,59 @@ the requests module</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.soundings.wyominglib.get_with_retry">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.soundings.wyominglib.</span></span><span class="sig-name descname"><span class="pre">get_with_retry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/soundings/wyominglib.html#get_with_retry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.soundings.wyominglib.get_with_retry" title="Link to this definition"></a></dt>
+<dd><p>GET url, pausing between requests and backing off when the
+Wyoming server answers 503 Too Busy or drops the connection.
+The server closes the connection after each reply, so no Session is used.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.soundings.wyominglib.sounding_times">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.soundings.wyominglib.</span></span><span class="sig-name descname"><span class="pre">sounding_times</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_dict</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/soundings/wyominglib.html#sounding_times"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.soundings.wyominglib.sounding_times" title="Link to this definition"></a></dt>
+<dd><p>Turn the year/month/start/stop fields of input_dict into a list of
+utc datetimes to request.  start and stop are ‘DDHH’ strings
+(inclusive); hours defaults to the synoptic times (0, 12) and can
+be overridden with an optional ‘hours’ entry, e.g. hours=(0,6,12,18)</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cloudlib.soundings.wyominglib.make_frame">
+<span class="sig-prename descclassname"><span class="pre">cloudlib.soundings.wyominglib.</span></span><span class="sig-name descname"><span class="pre">make_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">html_doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">the_time</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/soundings/wyominglib.html#make_frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.soundings.wyominglib.make_frame" title="Link to this definition"></a></dt>
+<dd><p>turn a single-sounding page from the wyoming wsgi site into a dataframe</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>html_doc</strong> (<em>str</em>) – page returned by WYOMING_URL</p></li>
+<li><p><strong>the_time</strong> (<em>datetime</em>) – sounding time (used for the header)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>attr_dict</strong> (<em>dict</em>) – dictionary with [‘header’, ‘site_id’,’longitude’,’latitude’, ‘elevation’, ‘units’]</p></li>
+<li><p><strong>df</strong> (<em>DataFrame</em>) – sounding with the same columns as the old cgi-bin pages
+(wind speed sped in m/s is converted to sknt in knots)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cloudlib.soundings.wyominglib.write_soundings">
 <span class="sig-prename descclassname"><span class="pre">cloudlib.soundings.wyominglib.</span></span><span class="sig-name descname"><span class="pre">write_soundings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outputdir</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/soundings/wyominglib.html#write_soundings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.soundings.wyominglib.write_soundings" title="Link to this definition"></a></dt>
-<dd><p>function to test downloading a sounding
-from <a class="reference external" href="http://weather.uwyo.edu/cgi-bin/sounding">http://weather.uwyo.edu/cgi-bin/sounding</a> and
-creating an folder soundings and metadata</p>
+<dd><p>function to download soundings from the Wyoming upper air site
+(<a class="reference external" href="https://weather.uwyo.edu/wsgi/sounding">https://weather.uwyo.edu/wsgi/sounding</a>) and write them, plus
+a metadata.json file, to a folder</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>input_dict</strong> (<em>dict</em>) – dictionary with fields needed to specify the sounding
 i.e.
-dict(region=’naconf’,year=’2017’,month=’7’,start=’0100’,stop=’1800’,station=’72451’)</p></li>
+dict(region=’naconf’,year=’2017’,month=’7’,start=’0100’,stop=’1800’,station=’72451’)
+start and stop are DDHH (inclusive).  region is no longer needed by the
+site but is kept for compatibility.  An optional hours=(0,6,12,18) entry
+changes which hours are requested (default 0 and 12 UTC)</p></li>
 <li><p><strong>outputdir</strong> (<em>string</em>) – path to directory that will hold the csv sounding files
 will be overwritten if it exists</p></li>
 </ul>
