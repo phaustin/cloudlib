@@ -37,7 +37,7 @@ def test_clausius_esat_and_dedT():
     # centered finite difference of esat at all temperatures
     h = 0.01
     fd = (esat(T + h) - esat(T - h)) / (2 * h)
-    assert np.allclose(dedT(T, esat(T)), fd, rtol=1e-5)
+    assert np.allclose(dedT(T), fd, rtol=1e-5)
 
 
 def test_clausius_ws_and_dws_dt():

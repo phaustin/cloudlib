@@ -8,7 +8,7 @@ from .constants import constants as c
 from .thermfn import find_lv
 
 
-def dedT(T, e_star):
+def dedT(T):
     """
     Clausius-Clapeyron equation:
 
@@ -18,15 +18,14 @@ def dedT(T, e_star):
 
         Lv(T) = lv0 - (cl - cpv)(T - Tc)
 
-    from thermfn.find_lv, the same Lv(T) that esat integrates, so dedT(T, esat(T)) is the
+    from thermfn.find_lv, the same Lv(T) that esat integrates, so dedT(T) is the
     exact derivative of esat.
 
     Parameters
     ----------
     T : float or array
         Temperature (K)
-    e_star : float or array
-        Saturation vapor pressure (Pa)
+  
 
     Returns
     -------
@@ -35,10 +34,12 @@ def dedT(T, e_star):
 
     Examples
     --------
-    >>> round(float(dedT(300., 3530.)), 1)
-    207.3
+    >>> round(float(dedT(300.)), 1)
+    207.2
     """
-    return find_lv(T) * e_star / (c.Rv * T**2)
+    es = esat(T)
+    deriv =find_lv(T) * es / (c.Rv * T**2)
+    return deriv
 
 
 def esat(T):
@@ -134,4 +135,4 @@ def dws_dt(T, p, dTdt, dpdt, eps=c.eps):
     -1.013e-05
     """
     es = esat(T)
-    return eps * (dedT(T, es) * dTdt / p - es * dpdt / p**2)
+    return eps * (dedT(T) * dTdt / p - es * dpdt / p**2)
