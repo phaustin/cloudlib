@@ -5,15 +5,21 @@ pressure over liquid water.
 import numpy as np
 
 from .constants import constants as c
+from .thermfn import find_lv
 
 
 def dedT(T, e_star):
     """
     Clausius-Clapeyron equation:
 
-        de*/dT = Lv e* / (Rv T**2)
+        de*/dT = Lv(T) e* / (Rv T**2)
 
-    Uses the constant latent heat constants.lv0.
+    with the temperature-dependent latent heat
+
+        Lv(T) = lv0 - (cl - cpv)(T - Tc)
+
+    from thermfn.find_lv, the same Lv(T) that esat integrates, so dedT(T, esat(T)) is the
+    exact derivative of esat.
 
     Parameters
     ----------
@@ -30,9 +36,9 @@ def dedT(T, e_star):
     Examples
     --------
     >>> round(float(dedT(300., 3530.)), 1)
-    212.6
+    207.3
     """
-    return c.lv0 * e_star / (c.Rv * T**2)
+    return find_lv(T) * e_star / (c.Rv * T**2)
 
 
 def esat(T):
@@ -99,7 +105,8 @@ def dws_dt(T, p, dTdt, dpdt, eps=c.eps):
 
         dw_s/dt = eps * [ (1/p) (de_s/dT) (dT/dt) - (e_s/p**2) (dp/dt) ]
 
-    de_s/dT comes from dedT, which uses the constant latent heat constants.lv0.
+    de_s/dT comes from dedT, which uses the temperature-dependent latent
+    heat Lv(T) = lv0 + (cpv - cl)(T - Tc).
 
     Parameters
     ----------
@@ -124,7 +131,7 @@ def dws_dt(T, p, dTdt, dpdt, eps=c.eps):
     Parcel at 300 K, 1000 hPa, rising at 1 m/s and cooling dry adiabatically:
 
     >>> print(f"{float(dws_dt(300., 1e5, -0.0098, -11.4)):.3e}")
-    -1.045e-05
+    -1.013e-05
     """
     es = esat(T)
     return eps * (dedT(T, es) * dTdt / p - es * dpdt / p**2)

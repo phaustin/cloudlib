@@ -33,7 +33,7 @@ def find_lv(temp):
     Examples
     --------
 
-    >>> np.allclose(find_lv(293.), 2.54705e+06, rtol=1e-3)
+    >>> np.allclose(find_lv(293.), 2.45495e+06, rtol=1e-3)
     True
 
     References
@@ -41,7 +41,7 @@ def find_lv(temp):
 
     Day 13 moist static energy notes
     """
-    lv = c.lv0 - (c.cpv - c.cl) * (temp - c.Tc)
+    lv = c.lv0 - (c.cl - c.cpv) * (temp - c.Tc)
     return lv
 
 
@@ -349,7 +349,7 @@ def find_thetaes(Temp, press):
     Examples
     --------
 
-    >>> np.allclose(find_thetaes(300., 8.e4), 399.539, rtol=1e-3)
+    >>> np.allclose(find_thetaes(300., 8.e4), 395.326, rtol=1e-3)
     True
     """
     # The parcel is saturated - prohibit supersaturation with Td > T.
@@ -440,7 +440,7 @@ def find_thetaet(Td, rt, T, p):
     --------
     >>> np.allclose(find_thetaet(300.,1.e-2, 280., 8.e4), 319.354, rtol=1e-3) # Parcel is saturated.
     True
-    >>> np.allclose(find_thetaet(280.,1.e-2, 300., 8.e4), 342.528, rtol=1e-3)  #Parcel is unsaturated
+    >>> np.allclose(find_thetaet(280.,1.e-2, 300., 8.e4), 341.470, rtol=1e-3)  #Parcel is unsaturated
     True
     """
     if Td < T:
@@ -525,7 +525,7 @@ def find_thetaep(Td, T, p):
     True
 
     >>> rt = find_rsat(280, 8.e4)
-    >>> np.allclose(find_thetaet(280., rt, 300., 8.e4), 342.931, rtol=1e-3) # Parcel is unsaturated.
+    >>> np.allclose(find_thetaet(280., rt, 300., 8.e4), 341.862, rtol=1e-3) # Parcel is unsaturated.
     True
 
 
@@ -1011,10 +1011,10 @@ def test_therm():
         321.53029,
         decimal=5)  # Parcel is saturated.
     ntest.assert_almost_equal(find_esat(300.), 3534.51966, decimal=2)
-    ntest.assert_almost_equal(find_thetaes(300., 8.e4), 399.53931, decimal=4)
+    ntest.assert_almost_equal(find_thetaes(300., 8.e4), 395.32572, decimal=4)
     ntest.assert_allclose(find_esat([300., 310.]), [3534.51966, 6235.53218])
-    ntest.assert_almost_equal(find_Tmoist(300., 8.e4), 271.063785, decimal=4)
-    ntest.assert_almost_equal(find_Tmoist(330., 8.e4), 283.722658, decimal=4)
+    ntest.assert_almost_equal(find_Tmoist(300., 8.e4), 271.040973, decimal=4)
+    ntest.assert_almost_equal(find_Tmoist(330., 8.e4), 283.912721, decimal=4)
     ntest.assert_almost_equal(find_Tv(300., 1.e-2), 301.866, decimal=3)
     ntest.assert_almost_equal(find_Tv(280., 1.e-2, 1.e-3), 281.4616, decimal=3)
 
