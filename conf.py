@@ -24,7 +24,7 @@ source_suffix = {
     ".md": "markdown",
 }
 root_doc = "index"
-exclude_patterns = ["_build", ".pixi", "src", "README.md", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", ".pixi", "src", "README.md", "Thumbs.db", ".DS_Store", "*pytest*","*clapeyron*","*install*"]
 
 # MyST: $...$ / $$...$$ math, ::: fenced directives, auto anchors for headings
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]

@@ -12,16 +12,22 @@ def nudge(Vec):
     - - - -
     >>> p = np.array([1.,1.,2.,3.,3.,4.])
     >>> pnew = nudge(p)
-    >>> ptest = np.array([1, 1.001, 2, 3, 3.001, 4])
-    >>> np.alltrue(abs(ptest - pnew)) < 1.e-8
+    >>> ptest = np.array([1, 1.001, 2, 3, 3.003, 4])
+    >>> bool(np.all(abs(ptest - pnew) < 1.e-8))
     True
-    
+
+    The input is not modified, and a repeat at the start is nudged:
+
+    >>> p
+    array([1., 1., 2., 3., 3., 4.])
+    >>> nudge(np.array([1., 1., 2.]))
+    array([1.   , 1.001, 2.   ])
+
     """
-    
-    newVec = Vec[...]
+
+    newVec = Vec.copy()
     hit, = np.where(np.abs(np.diff(Vec)) < 1.e-8)
-    count = np.sum(hit)
-    if count > 0:
+    if hit.size > 0:
         newVec[hit+1] = Vec[hit] + 1.e-3*Vec[hit]
     return newVec
 

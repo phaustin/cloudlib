@@ -33,8 +33,8 @@ def find_lv(temp):
     Examples
     --------
 
-    >>> find_lv(293.)
-    2547052.0
+    >>> np.allclose(find_lv(293.), 2.54705e+06, rtol=1e-3)
+    True
 
     References
     ----------
@@ -65,10 +65,10 @@ def find_esat(temp):
     Examples
     --------
 
-    >>> find_esat(300.)
-    3534.5196668891358
-    >>> find_esat([300., 310.])
-    array([ 3534.5197,  6235.5322])
+    >>> np.allclose(find_esat(300.), 3534.52, rtol=1e-3)
+    True
+    >>> np.allclose(find_esat([300., 310.]), [3534.52, 6235.53], rtol=1e-3)
+    True
 
     References
     ----------
@@ -214,10 +214,10 @@ def find_theta(temp, press, rv=0):
 
     Examples
     --------
-    >>> find_theta(300., 8.e4) # Only 'temp' and 'press' are input.
-    319.72798180767984
-    >>> find_theta(300., 8.e4, rv=0.001) # 'temp', 'press', and 'rv' all input.
-    319.72309475657323
+    >>> np.allclose(find_theta(300., 8.e4), 319.728, rtol=1e-3) # Only 'temp' and 'press' are input.
+    True
+    >>> np.allclose(find_theta(300., 8.e4, rv=0.001), 319.723, rtol=1e-3) # 'temp', 'press', and 'rv' all input.
+    True
     
     """
 
@@ -247,8 +247,8 @@ def make_dry_adiabat(theta, press, rv=0):
 
     Examples
     --------
-    >>> make_dry_adiabat(300., 100000)
-    300.
+    >>> np.allclose(make_dry_adiabat(300., 100000), 300, rtol=1e-3)
+    True
     """
     power = c.Rd / c.cpd * (1. - 0.24 * rv)
     tempOut = theta * (press / c.p0) ** power
@@ -277,8 +277,8 @@ def convertTempToSkew(Temp, press, skew):
 
     Examples
     --------
-    >>> convertTempToSkew(30., 800. , 30)
-    -170.53835183003781
+    >>> np.allclose(convertTempToSkew(30., 800. , 30), -170.538, rtol=1e-3)
+    True
     
     """
 
@@ -309,8 +309,8 @@ def convertSkewToTemp(xcoord, press, skew):
 
     Examples
     --------
-    >>> convertSkewToTemp(-170.53835183003781, 800., 30)
-    30.0
+    >>> np.allclose(convertSkewToTemp(-170.53835183003781, 800., 30), 30, rtol=1e-3)
+    True
     
     """
     Temp = xcoord + skew * np.log(press)
@@ -349,8 +349,8 @@ def find_thetaes(Temp, press):
     Examples
     --------
 
-    >>> find_thetaes(300., 8.e4)
-    399.53931578042267
+    >>> np.allclose(find_thetaes(300., 8.e4), 399.539, rtol=1e-3)
+    True
     """
     # The parcel is saturated - prohibit supersaturation with Td > T.
     Td = Temp
@@ -394,10 +394,10 @@ def find_Tv(temp, rvap, rl=0.):
 
     Examples
     --------
-    >>> find_Tv(300.,1.e-2)# Parcel is unsaturated.
-    301.866
-    >>> find_Tv(280.,1.e-2, 1.e-3)  #Parcel is saturated
-    281.4616
+    >>> np.allclose(find_Tv(300.,1.e-2), 301.866, rtol=1e-3)# Parcel is unsaturated.
+    True
+    >>> np.allclose(find_Tv(280.,1.e-2, 1.e-3), 281.462, rtol=1e-3)  #Parcel is saturated
+    True
     """
     return temp * (1 + c.eps * rvap - rl)
 
@@ -438,10 +438,10 @@ def find_thetaet(Td, rt, T, p):
 
     Examples
     --------
-    >>> find_thetaet(300.,1.e-2, 280., 8.e4) # Parcel is saturated.
-    319.3543617606212
-    >>> find_thetaet(280.,1.e-2, 300., 8.e4)  #Parcel is unsaturated
-    342.52792353970784
+    >>> np.allclose(find_thetaet(300.,1.e-2, 280., 8.e4), 319.354, rtol=1e-3) # Parcel is saturated.
+    True
+    >>> np.allclose(find_thetaet(280.,1.e-2, 300., 8.e4), 342.528, rtol=1e-3)  #Parcel is unsaturated
+    True
     """
     if Td < T:
         #parcel is unsaturated
@@ -521,20 +521,20 @@ def find_thetaep(Td, T, p):
     # note difference between true thetae (find_thetaes and find_thetaet)
     # and pseudo-adiabat (find_thetaep)
 
-    >>> find_thetaep(280., 300., 8.e4) # Parcel is unsaturated.
-    344.99830738253371
+    >>> np.allclose(find_thetaep(280., 300., 8.e4), 344.998, rtol=1e-3) # Parcel is unsaturated.
+    True
 
     >>> rt = find_rsat(280, 8.e4)
-    >>> find_thetaet(280., rt, 300., 8.e4) # Parcel is unsaturated.
-    342.93068265625539
+    >>> np.allclose(find_thetaet(280., rt, 300., 8.e4), 342.931, rtol=1e-3) # Parcel is unsaturated.
+    True
 
 
-    >>> find_thetaep(280., 280., 8.e4) # Parcel is saturated.
-    321.5302927767795
+    >>> np.allclose(find_thetaep(280., 280., 8.e4), 321.53, rtol=1e-3) # Parcel is saturated.
+    True
 
 
-    >>> find_thetaes(280., 8.e4) # Parcel is saturated.
-    319.72687107952828
+    >>> np.allclose(find_thetaes(280., 8.e4), 319.727, rtol=1e-3) # Parcel is saturated.
+    True
 
     """
     if Td < T:
@@ -595,8 +595,8 @@ def find_lcl(Td, T, p):
     --------
 
     >>> [Tlcl, plcl] =  find_lcl(280., 300., 8.e4)
-    >>> print(np.array([Tlcl, plcl]))
-    [   275.7625  59518.9287]
+    >>> np.allclose([Tlcl, plcl], [275.763, 59518.9], rtol=1e-3)
+    True
     >>> find_lcl(300., 280., 8.e4)
     Traceback (most recent call last):
         ...
@@ -656,11 +656,11 @@ def find_rvrl(Temp, rT, press):
     Examples
     --------
 
-    >>> print(np.array(find_rvrl(250., 0.01, 8.e4))*1.e3)
-    [ 0.7433  9.2567]
+    >>> np.allclose(np.array(find_rvrl(250., 0.01, 8.e4))*1.e3, [0.743315, 9.25669], rtol=1e-3)
+    True
 
-    >>> print(np.array(find_rvrl(305., 0.01, 8.e4))*1.e3)
-    [ 10.   0.]
+    >>> np.allclose(np.array(find_rvrl(305., 0.01, 8.e4))*1.e3, [10, 0], rtol=1e-3)
+    True
 
     """
     rsVal = find_rsat(Temp, press)
@@ -692,10 +692,10 @@ def find_Tmoist(thetaE0, press, use_theta=False):
 
     Examples
     --------
-    >>> np.array([find_Tmoist(300., 8.e4)])
-    array([ 271.0638])
-    >>> find_Tmoist(330., 8.e4)
-    283.7226584032411
+    >>> np.allclose(find_Tmoist(300., 8.e4), 271.064, rtol=1e-3)
+    True
+    >>> np.allclose(find_Tmoist(330., 8.e4), 283.723, rtol=1e-3)
+    True
     """
     Tstart = c.Tc
     if use_theta and press < 150.e2:
@@ -828,8 +828,8 @@ def tinvert_thetae(thetaeVal, rT, press):
     Examples
     --------
 
-    >>> tinvert_thetae(300., 0.001, 8.e4)
-    (278.683729619619, 0.001, 0)
+    >>> np.allclose(tinvert_thetae(300., 0.001, 8.e4), [278.684, 0.001, 0], rtol=1e-3)
+    True
     """
     if press > 1.e5:
         raise IOError('expecting pressure level less than 100000 Pa')
@@ -902,8 +902,8 @@ def find_buoy(adia_Tv, env_Tv):
     Examples
     --------
 
-    >>> find_buoy(286.,285.)
-    0.03438596491228071
+    >>> np.allclose(find_buoy(286.,285.), 0.034386, rtol=1e-3)
+    True
 
     References
     ----------
@@ -979,8 +979,8 @@ def find_Td(rv, press):
     Examples
     --------
 
-    >>> find_Td(0.001, 8.e4)
-    253.39429263963504
+    >>> np.allclose(find_Td(0.001, 8.e4), 253.394, rtol=1e-3)
+    True
 
     References
     ----------

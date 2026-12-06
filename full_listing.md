@@ -1,11 +1,6 @@
 # Full module listing
 
-## helper_funs
 
-```{eval-rst}
-.. automodule:: cloudlib.utils.helper_funs
-   :members:
-```
 
 ## rootfinder
 

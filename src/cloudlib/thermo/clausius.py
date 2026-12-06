@@ -2,53 +2,18 @@
 Clausius-Clapeyron equation and its integral for saturation vapor
 pressure over liquid water.
 """
-from dataclasses import dataclass
-
 import numpy as np
 
-
-@dataclass(frozen=True)
-class WaterConstants:
-    """
-    Thermodynamic constants for water (SI units).
-
-    Frozen, so a single instance can be shared safely. To change a value,
-    make a new instance, e.g. ``WaterConstants(T0=273.16, e0=611.2)``
-    or ``dataclasses.replace(DEFAULT, Lv0=2.5e6)``.
-
-    Attributes
-    ----------
-    T0 : float
-        Reference temperature (K)
-    e0 : float
-        Saturation vapor pressure at T0 (Pa)
-    Lv0 : float
-        Latent heat of vaporization at T0 (J/kg)
-    cpv : float
-        Specific heat of water vapor at constant pressure (J/kg/K)
-    cl : float
-        Specific heat of liquid water (J/kg/K)
-    Rv : float
-        Gas constant for water vapor (J/kg/K)
-    """
-    T0: float = 273.15
-    e0: float = 610.7
-    Lv0: float = 2.501e6
-    cpv: float = 1870.0
-    cl: float = 4190.0
-    Rv: float = 461.5
+from .constants import constants as c
 
 
-DEFAULT = WaterConstants()
-
-
-def dedT(T, e_star, c=DEFAULT):
+def dedT(T, e_star):
     """
     Clausius-Clapeyron equation:
 
         de*/dT = Lv e* / (Rv T**2)
 
-    Uses the constant latent heat c.Lv0.
+    Uses the constant latent heat constants.lv0.
 
     Parameters
     ----------
@@ -56,8 +21,6 @@ def dedT(T, e_star, c=DEFAULT):
         Temperature (K)
     e_star : float or array
         Saturation vapor pressure (Pa)
-    c : WaterConstants
-        Constants to use, default DEFAULT
 
     Returns
     -------
@@ -69,23 +32,21 @@ def dedT(T, e_star, c=DEFAULT):
     >>> round(float(dedT(300., 3530.)), 1)
     212.6
     """
-    return c.Lv0 * e_star / (c.Rv * T**2)
+    return c.lv0 * e_star / (c.Rv * T**2)
 
 
-def esat(T, c=DEFAULT):
+def esat(T):
     """
     Saturation vapor pressure from the integrated Clausius-Clapeyron
-    equation with Lv(T) = Lv0 + (cpv - cl)(T - T0):
+    equation with Lv(T) = lv0 + (cpv - cl)(T - Tc):
 
-        ln(e*/e0) = (Lv0 - (cpv - cl) T0)/Rv * (1/T0 - 1/T)
-                    + (cpv - cl)/Rv * ln(T/T0)
+        ln(e*/e0) = (lv0 - (cpv - cl) Tc)/Rv * (1/Tc - 1/T)
+                    + (cpv - cl)/Rv * ln(T/Tc)
 
     Parameters
     ----------
     T : float or array
         Temperature (K)
-    c : WaterConstants
-        Constants to use, default DEFAULT
 
     Returns
     -------
@@ -99,12 +60,12 @@ def esat(T, c=DEFAULT):
     """
     T = np.asarray(T, dtype=float)
     dc = c.cpv - c.cl
-    log_ratio = ((c.Lv0 - dc * c.T0) / c.Rv * (1.0 / c.T0 - 1.0 / T)
-                 + dc / c.Rv * np.log(T / c.T0))
+    log_ratio = ((c.lv0 - dc * c.Tc) / c.Rv * (1.0 / c.Tc - 1.0 / T)
+                 + dc / c.Rv * np.log(T / c.Tc))
     return c.e0 * np.exp(log_ratio)
 
 
-def ws(T, p, eps=0.622, c=DEFAULT):
+def ws(T, p, eps=c.eps):
     """
     Saturation mixing ratio:
 
@@ -117,9 +78,7 @@ def ws(T, p, eps=0.622, c=DEFAULT):
     p : float or array
         Pressure (Pa)
     eps : float
-        Rd/Rv, default 0.622
-    c : WaterConstants
-        Constants passed to esat, default DEFAULT
+        Rd/Rv, default constants.eps
 
     Returns
     -------
@@ -131,16 +90,16 @@ def ws(T, p, eps=0.622, c=DEFAULT):
     >>> round(float(ws(300., 1e5)), 5)
     0.02195
     """
-    return eps * esat(T, c) / p
+    return eps * esat(T) / p
 
 
-def dws_dt(T, p, dTdt, dpdt, eps=0.622, c=DEFAULT):
+def dws_dt(T, p, dTdt, dpdt, eps=c.eps):
     """
     Time rate of change of the saturation mixing ratio:
 
         dw_s/dt = eps * [ (1/p) (de_s/dT) (dT/dt) - (e_s/p**2) (dp/dt) ]
 
-    de_s/dT comes from dedT, which uses the constant latent heat c.Lv0.
+    de_s/dT comes from dedT, which uses the constant latent heat constants.lv0.
 
     Parameters
     ----------
@@ -153,9 +112,7 @@ def dws_dt(T, p, dTdt, dpdt, eps=0.622, c=DEFAULT):
     dpdt : float or array
         Rate of pressure change (Pa/s)
     eps : float
-        Rd/Rv, default 0.622
-    c : WaterConstants
-        Constants passed to esat and dedT, default DEFAULT
+        Rd/Rv, default constants.eps
 
     Returns
     -------
@@ -169,5 +126,5 @@ def dws_dt(T, p, dTdt, dpdt, eps=0.622, c=DEFAULT):
     >>> print(f"{float(dws_dt(300., 1e5, -0.0098, -11.4)):.3e}")
     -1.045e-05
     """
-    es = esat(T, c)
-    return eps * (dedT(T, es, c) * dTdt / p - es * dpdt / p**2)
+    es = esat(T)
+    return eps * (dedT(T, es) * dTdt / p - es * dpdt / p**2)
