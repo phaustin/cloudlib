@@ -1,18 +1,20 @@
 """
 calculate the grow history of droplet categories in a constant velocity updraft
 """
-from .aerolib import lognormal,create_koehler
-import numpy as np
-from gen_utils.utils.helper_funs import make_tuple, find_centers
-from ..thermo.rootfinder import find_interval, fzero
-from ..thermo.constants import constants as c
-from ..thermo.thermfn import find_lv,find_esat
-from collections import OrderedDict as od
-from scipy.integrate import odeint
-import pandas as pd
-from matplotlib import pyplot as plt
 import datetime
 import json
+from collections import OrderedDict as od
+
+import numpy as np
+import pandas as pd
+from gen_utils.utils.helper_funs import find_centers, make_tuple
+from matplotlib import pyplot as plt
+from scipy.integrate import odeint
+
+from ..thermo.constants import constants as c
+from ..thermo.rootfinder import find_interval, fzero
+from ..thermo.thermfn import find_esat, find_lv
+from .aerolib import create_koehler, lognormal
 
 
 def find_diff(logr,S_target,m, koehler_fun):
@@ -86,7 +88,7 @@ def Scalc(var_vec,cloud_tup):
        environmental saturation
 
     """
-    temp,press,height = var_vec[-3:]
+    temp,press,_height = var_vec[-3:]
     rl=rlcalc(var_vec,cloud_tup)
     rv=cloud_tup.rt - rl
     e=rv*press/(c.eps + rv)
@@ -118,7 +120,7 @@ def find_derivs(var_vec,the_time,cloud_tup):
     
     """
     #print('inside: ',var_vec)
-    temp,press,height = var_vec[-3:]
+    temp,press,_height = var_vec[-3:]
     numrads = len(var_vec) - 3
     dry_radius = cloud_tup.dry_radius
     rho=press/(c.Rd*temp)
@@ -130,8 +132,7 @@ def find_derivs(var_vec,the_time,cloud_tup):
     #dropgrow notes equaton 18 (W&H p. 170)
     for i in range(numrads):
         m=cloud_tup.masses[i]
-        if var_vec[i] < dry_radius[i]:
-            var_vec[i] = dry_radius[i]
+        var_vec[i] = max(var_vec[i], dry_radius[i])
         Seq=cloud_tup.koehler_fun(var_vec[i],m)  
         rhovr=(Seq*find_esat(temp))/(c.Rv*temp)
         rhovinf=S*find_esat(temp)/(c.Rv*temp)
@@ -187,7 +188,6 @@ def rlderiv(var_vec,deriv_vec,cloud_tup,nvars=3):
 
 if __name__ == "__main__":
 
-    from pathlib import Path
     import importlib.resources as ir
     import pprint
     pp = pprint.PrettyPrinter(indent=4)
@@ -234,7 +234,7 @@ if __name__ == "__main__":
         dry_radius.append(dry_rad)
 
         print('mass = {mass:6.3g} kg\n'.format_map(locals()))
-        print('equlibrium radius at S={} is {:5.3f} microns\n'.format(S_target,equil_rad*1.e6))
+        print(f'equlibrium radius at S={S_target} is {equil_rad*1.e6:5.3f} microns\n')
 
     cloud_vars['initial_radiius'] = initial_radius
     cloud_vars['dry_radius'] = dry_radius
@@ -269,7 +269,7 @@ if __name__ == "__main__":
     
     t = np.arange(0,tfin,dt)
     sol = odeint(find_derivs,var_vec, t, args=(cloud_tup,))
-    colnames = ["r{}".format(item) for item in range(30)]
+    colnames = [f"r{item}" for item in range(30)]
     colnames.extend(['temp','press','z'])
     output = pd.DataFrame.from_records(sol,columns = colnames)
 
@@ -288,7 +288,7 @@ if __name__ == "__main__":
         metadata_name = f'{input_dict["output_file"]}.json'
         date=datetime.datetime.now().strftime('%Y-%M-%d')
         with open(metadata_name,'w') as meta:
-            history ="file produced by drop_grow.py on {}".format(date)
+            history =f"file produced by drop_grow.py on {date}"
             print('history: ',history)
             input_dict['history']=history
             json.dump(input_dict,meta,indent=4)

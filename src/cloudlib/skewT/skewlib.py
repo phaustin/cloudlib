@@ -3,11 +3,11 @@
 """
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import numpy as np
 import matplotlib.ticker as ticks
+import numpy as np
 
-from cloudlib.thermo.thermfn import convertTempToSkew, convertSkewToTemp, find_theta
 from cloudlib.thermo.constants import constants as c
+from cloudlib.thermo.thermfn import convertSkewToTemp, convertTempToSkew, find_theta
 
 
 def makeSkewDry(ax, skew=30):
@@ -130,10 +130,10 @@ def plot_test():
       create test plot when module is run
       """
     fig, ax = plt.subplots(1, 1)
-    ax, skew = makeSkewDry(ax)
+    ax, _skew = makeSkewDry(ax)
     figname = 'plot_test.png'
     fig.canvas.print_figure(figname)
-    print('created {}'.format(figname))
+    print(f'created {figname}')
     return ax
 
 

@@ -2,8 +2,9 @@
    Two convenience functions for rootfinding
 """
 import numpy as np
-from scipy import optimize
 from gen_utils.utils.helper_funs import make_tuple
+from scipy import optimize
+
 
 class BracketError(ValueError):
     """
@@ -61,7 +62,7 @@ def find_interval(the_func, x, *args):
         # load the debugging information into the BracketError exception as a
         # namedtuple
         #
-        extra_info = make_tuple(dict(a=a,b=b,fa=fa,fb=fb,x=x,dx=dx,args=args))
+        extra_info = make_tuple({'a': a,'b': b,'fa': fa,'fb': fb,'x': x,'dx': dx,'args': args})
         raise BracketError("Couldn't find a suitable range. Providing extra_info",extra_info=extra_info)
     return (a, b)
 

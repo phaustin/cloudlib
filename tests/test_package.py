@@ -4,7 +4,6 @@ import json
 
 import numpy as np
 
-import cloudlib
 from cloudlib.thermo.thermfn import find_esat
 
 

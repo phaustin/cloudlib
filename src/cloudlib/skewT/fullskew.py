@@ -1,14 +1,20 @@
 """
    construct a skewT - ln P diagram with rsat and thetaes lines
 """
-from importlib import reload
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticks
 import numpy as np
-from ..thermo.thermfn import convertTempToSkew, convertSkewToTemp, find_theta, find_thetaet
+
 from ..thermo.constants import constants as c
-from ..thermo.thermfn import find_rsat
+from ..thermo.thermfn import (
+    convertSkewToTemp,
+    convertTempToSkew,
+    find_rsat,
+    find_theta,
+    find_thetaet,
+)
+
 
 def make_default_labels():
     """
@@ -106,7 +112,7 @@ def makeSkewWet(ax, corners=None, skew=30,label_fun=None):
     ax.yaxis.set_major_formatter(ticks.NullFormatter())
     ax.xaxis.set_major_formatter(ticks.NullFormatter())
     ax.yaxis.set_minor_formatter(ticks.NullFormatter())
-    yplot = range(1000, 190, -6)  #
+    yplot = range(1000, 190, -6)
     xcorners = find_corners(corners, skew=skew)
     xplot = list(np.linspace(xcorners[0], xcorners[1], 45))
     pvals = np.size(yplot)
@@ -247,10 +253,10 @@ def plot_test():
     """
     fig, ax = plt.subplots(1, 1)
     corners = [-25, 30]
-    ax, skew = makeSkewWet(ax, corners=corners, skew=25)
+    ax, _skew = makeSkewWet(ax, corners=corners, skew=25)
     figname = 'plot_test_wet.pdf'
     fig.canvas.print_figure(figname)
-    print('created {}'.format(figname))
+    print(f'created {figname}')
     return ax
 
 

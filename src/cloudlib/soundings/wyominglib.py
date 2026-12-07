@@ -2,23 +2,23 @@
   module to read the wyoming upperair site and parse it into
   dataframes  -- see newsoundings.ipynb for an example
 """
+import datetime
+import json
+import re
+import shutil
+import time
+from collections import OrderedDict
+from datetime import timezone as tz
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytz
 import requests
 from bs4 import BeautifulSoup
-import re
-import datetime
-from  datetime import timezone as tz
-import pandas as pd
-from collections import OrderedDict
-from ..thermo.thermfn import find_esat
+
 from ..thermo.constants import constants as con
-import numpy as np
-import sys
-from pathlib import Path
-import shutil
-import json
-import pdb
-import time
-import pytz
+from ..thermo.thermfn import find_esat
 
 # We need to parse a set of lines that look like this:
 
@@ -193,7 +193,7 @@ def make_frames(html_doc):
                  sounding dictionary with sounding times as keys and sounding as dataframes
     """  
     soup=BeautifulSoup(html_doc,'html.parser')
-    keep=list()
+    keep=[]
     header= (soup.find_all('h2'))[0].text
     print('header is: ',header)
     for item in soup.find_all('pre'):
@@ -206,9 +206,9 @@ def make_frames(html_doc):
         theDate,the_id,lat,lon,elev=parse_header(keep[count+1])    
         sounding_dict[theDate]=df
         
-    attr_dict=dict(units=';'.join(units),site_id=the_id,
-                   latitude=lat,longitude=lon,elevation=elev,
-                   header = header)
+    attr_dict={'units': ';'.join(units),'site_id': the_id,
+                   'latitude': lat,'longitude': lon,'elevation': elev,
+                   'header': header}
     
     return attr_dict,sounding_dict
     
@@ -257,7 +257,7 @@ def sounding_times(input_dict):
         return datetime.datetime(year,month,int(ddhh[:2]),int(ddhh[2:4]),tzinfo=tz.utc)
     start=to_time(input_dict['start'])
     stop=to_time(input_dict['stop'])
-    hours=set(int(h) for h in input_dict.get('hours',(0,12)))
+    hours={int(h) for h in input_dict.get('hours',(0,12))}
     times=[]
     the_time=start.replace(hour=0)
     while the_time <= stop:
@@ -309,9 +309,9 @@ def make_frame(html_doc, the_time):
     h3=soup.find('h3')
     name=' '.join(h3.text.split()) if h3 else ''
     header=f"{site_id} {name} Observations at {the_time:%HZ %d %b %Y}"
-    attr_dict=dict(units=';'.join(units),site_id=site_id,
-                   latitude=float(indices['SLAT']),longitude=float(indices['SLON']),
-                   elevation=float(indices['SELV']),header=header)
+    attr_dict={'units': ';'.join(units),'site_id': site_id,
+                   'latitude': float(indices['SLAT']),'longitude': float(indices['SLON']),
+                   'elevation': float(indices['SELV']),'header': header}
     return attr_dict,df
 
 def write_soundings(input_dict,outputdir):
@@ -359,7 +359,6 @@ def write_soundings(input_dict,outputdir):
         raise RuntimeError(f"no soundings found at {WYOMING_URL} for {input_dict}")
     print(f"downloaded {len(sounding_dict)} soundings")
     attr_dict['history']="written by cloudlib.soundings.wyominglib.write_soundings"
-    key_list=['header', 'site_id','longitude','latitude', 'elevation', 'units','history']
     #pdb.set_trace()
     folder = Path(outputdir)
     if folder.exists():
@@ -377,12 +376,11 @@ def write_soundings(input_dict,outputdir):
         value.to_csv(filepath)
 
     metafile = folder / Path('metadata.json')
-    metadict=dict(filelist=filelist,attributes=attr_dict,input_args=input_dict)
+    metadict={'filelist': filelist,'attributes': attr_dict,'input_args': input_dict}
     with open(metafile,'w') as outmeta:
         json.dump(metadict,outmeta,indent=4)
         
-    print(f'files written to {str(folder)}')
-    return None
+    print(f'files written to {folder!s}')
 
 def read_soundings(soundingdir):
     """
@@ -427,10 +425,10 @@ def read_soundings(soundingdir):
     return meta_dict
 
 def test_lib():
-    values=dict(region='samer',year='2013',month='2',start='0100',stop='2800',station='82965')
+    values={'region': 'samer','year': '2013','month': '2','start': '0100','stop': '2800','station': '82965'}
     write_soundings(values, 'soundingdir')
     soundingdir = 'soundingdir'
-    out=read_soundings(soundingdir)
+    read_soundings(soundingdir)
     
 
 
@@ -443,11 +441,11 @@ if __name__ == "__main__":
     #
     # some sample input dictionaries
     #
-    values=dict(region='samer',year='2013',month='2',start='0100',stop='2800',station='82965')
+    values={'region': 'samer','year': '2013','month': '2','start': '0100','stop': '2800','station': '82965'}
     #values=dict(region='nz',year='2013',month='2',start='0100',stop='2800',station='93417')
     #values=dict(region='naconf',year='2013',month='2',start='0100',stop='2800',station='71802')
     #values=dict(region='ant',year='2013',month='07',start='0100',stop='2800',station='89009')
-    values=dict(region='naconf',year='2017',month='7',start='0100',stop='1800',station='72451')
+    values={'region': 'naconf','year': '2017','month': '7','start': '0100','stop': '1800','station': '72451'}
     
     #naconf, samer, pac, nz, ant, np, europe,africa, seasia, mideast
 

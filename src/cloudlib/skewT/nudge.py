@@ -1,5 +1,6 @@
+
 import numpy as np
-import copy
+
 
 def nudge(Vec):
     """

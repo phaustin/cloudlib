@@ -1,4 +1,3 @@
-from . import thermo
-from . import dropgrow
+from . import dropgrow, thermo
 
-
+__all__ = ["dropgrow", "thermo"]

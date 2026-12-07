@@ -3,14 +3,16 @@
   thetae, etc.
 """
 
-from collections.abc import Iterable
-import numpy as np
 import doctest
+from collections.abc import Iterable
 
-from .constants import constants as c
-from . import rootfinder as rf
+import numpy as np
 import numpy.testing as ntest
+
+from . import rootfinder as rf
+from .constants import constants as c
 from .rootfinder import BracketError
+
 
 def find_lv(temp):
     """
@@ -445,7 +447,7 @@ def find_thetaet(Td, rt, T, p):
     """
     if Td < T:
         #parcel is unsaturated
-        [Tlcl, plcl] = find_lcl(Td, T, p)
+        [_Tlcl, _plcl] = find_lcl(Td, T, p)
         rv = find_rsat(Td, p)
     else:
         #parcel is saturated -- prohibit supersaturation with Td > T
@@ -474,8 +476,7 @@ def find_thetaet(Td, rt, T, p):
     #
     if (thetaet > 450.):
         thetaet = 450
-    if (thetaet < 100.):
-        thetaet = 100.
+    thetaet = max(thetaet, 100.)
     return thetaet
 
 
@@ -539,7 +540,7 @@ def find_thetaep(Td, T, p):
     """
     if Td < T:
         #parcel is unsaturated
-        [Tlcl, plcl] = find_lcl(Td, T, p)
+        [Tlcl, _plcl] = find_lcl(Td, T, p)
         rv = find_rsat(Td, p)
     else:
         #parcel is saturated -- prohibit supersaturation with Td > T
@@ -832,7 +833,7 @@ def tinvert_thetae(thetaeVal, rT, press):
     True
     """
     if press > 1.e5:
-        raise IOError('expecting pressure level less than 100000 Pa')
+        raise OSError('expecting pressure level less than 100000 Pa')
     # The temperature has to be somewhere between thetae
     # (T at surface) and -40 deg. C (no ice).
     Tstart = c.Tc
@@ -872,7 +873,7 @@ def find_resid_thetae(Tguess, thetaeVal, rT, press):
    see thompkins 2.20
    """
 
-    rv, rl = find_rvrl(Tguess, rT, press)
+    rv, _rl = find_rvrl(Tguess, rT, press)
     tdGuess = find_Td(rv, press)
     # Iterate on Tguess until this function is
     # zero to within tolerance.
