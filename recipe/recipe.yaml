@@ -2,7 +2,7 @@
 # builds one noarch package that installs on linux, osx and win
 context:
   name: cloudlib
-  version: "0.1.0"        # set from the git v* tag: sync_recipe_version
+  version: "0.2.0"        # set from the git v* tag: sync_recipe_version
   python_min: "3.10"
 
 package:
