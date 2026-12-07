@@ -12,7 +12,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ce990535"></script>
+      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -69,22 +69,31 @@
              
   <h1>Source code for cloudlib.thermo.thermfn</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">  Module for functions to calculate vapor pressure,</span>
-<span class="sd">  thetae, etc.</span>
+<span class="sd">Module for functions to calculate vapor pressure,</span>
+<span class="sd">thetae, etc.</span>
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">doctest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">overload</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">constants</span> <span class="k">as</span> <span class="n">c</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">rootfinder</span> <span class="k">as</span> <span class="n">rf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.testing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ntest</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatOrArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">rootfinder</span> <span class="k">as</span> <span class="n">rf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">constants</span> <span class="k">as</span> <span class="n">c</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.rootfinder</span><span class="w"> </span><span class="kn">import</span> <span class="n">BracketError</span>
 
+
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_lv</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_lv</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_lv">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_lv">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_lv</span><span class="p">(</span><span class="n">temp</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_lv</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the temperature dependent</span>
 <span class="sd">    enthalpy of evaporation</span>
@@ -105,22 +114,26 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; find_lv(293.)</span>
-<span class="sd">    2547052.0</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_lv(293.), 2.45495e+06, rtol=1e-3)</span>
+<span class="sd">    True</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
 <span class="sd">    Day 13 moist static energy notes</span>
 <span class="sd">    """</span>
-    <span class="n">lv</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">lv0</span> <span class="o">-</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">cpv</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">cl</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">temp</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">Tc</span><span class="p">)</span>
+    <span class="n">lv</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">lv0</span> <span class="o">-</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">cl</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">cpv</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">temp</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">Tc</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">lv</span></div>
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_esat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_esat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_esat">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_esat">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_esat</span><span class="p">(</span><span class="n">temp</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_esat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the saturation water vapor pressure over a flat</span>
 <span class="sd">    surface of water at temperature 'temp'.</span>
@@ -140,15 +153,15 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; find_esat(300.)</span>
-<span class="sd">    3534.5196668891358</span>
-<span class="sd">    &gt;&gt;&gt; find_esat([300., 310.])</span>
-<span class="sd">    array([ 3534.5197,  6235.5322])</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_esat(300.), 3534.52, rtol=1e-3)</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_esat([300., 310.]), [3534.52, 6235.53], rtol=1e-3)</span>
+<span class="sd">    True</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Emanuel 4.4.14 p. 117</span>
-<span class="sd">      </span>
+
 <span class="sd">    """</span>
     <span class="c1"># determine if temp has been input as a vector</span>
     <span class="n">is_scalar</span> <span class="o">=</span> <span class="kc">True</span>
@@ -166,63 +179,67 @@
 
 <div class="viewcode-block" id="find_resid_rsat">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_resid_rsat">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_resid_rsat</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">rsat</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_resid_rsat</span><span class="p">(</span><span class="n">Tguess</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rsat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 
-<span class="sd">   Calculate residual between target rsat and guess to</span>
-<span class="sd">   rootfind saturation temperature for constant rsat   </span>
-<span class="sd">   </span>
-<span class="sd">   Parameters</span>
-<span class="sd">   ----------</span>
-<span class="sd">      </span>
-<span class="sd">   Tguess: float</span>
-<span class="sd">           (K) guess temperature from rootfinder </span>
+<span class="sd">    Calculate residual between target rsat and guess to</span>
+<span class="sd">    rootfind saturation temperature for constant rsat</span>
 
-<span class="sd">   rsat:   float</span>
-<span class="sd">           (kg/kg) target saturation mixing ratio</span>
-<span class="sd">            </span>
-<span class="sd">   press:  float</span>
-<span class="sd">           (hPa) pressure level for rootfind</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
 
-<span class="sd">   Returns</span>
-<span class="sd">   ------- </span>
-<span class="sd">   </span>
-<span class="sd">   residual: float</span>
-<span class="sd">             (kg/kg) differnce between target and guess rsat</span>
+<span class="sd">    Tguess: float</span>
+<span class="sd">            (K) guess temperature from rootfinder</span>
 
-<span class="sd">   Reference</span>
-<span class="sd">   ---------</span>
-<span class="sd">      </span>
-<span class="sd">   see thompkins 2.20</span>
-<span class="sd">     </span>
+<span class="sd">    rsat:   float</span>
+<span class="sd">            (kg/kg) target saturation mixing ratio</span>
+
+<span class="sd">    press:  float</span>
+<span class="sd">            (hPa) pressure level for rootfind</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    residual: float</span>
+<span class="sd">              (kg/kg) differnce between target and guess rsat</span>
+
+<span class="sd">    Reference</span>
+<span class="sd">    ---------</span>
+
+<span class="sd">    see thompkins 2.20</span>
+
 <span class="sd">    """</span>
-    <span class="n">esat</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">Tguess</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1">#convert to hPa</span>
+    <span class="n">esat</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">Tguess</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># convert to hPa</span>
     <span class="n">residual</span> <span class="o">=</span> <span class="n">rsat</span> <span class="o">-</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">esat</span> <span class="o">/</span> <span class="p">(</span><span class="n">press</span> <span class="o">-</span> <span class="n">esat</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">residual</span></div>
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_rsat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_rsat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_rsat">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_rsat">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_rsat</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_rsat</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">  </span>
-<span class="sd">   calculate the saturation mixing ratio (kg/kg) at (temp,press)</span>
 
-<span class="sd">   Parameters</span>
-<span class="sd">   --------- </span>
-<span class="sd">       </span>
-<span class="sd">   temp: float</span>
-<span class="sd">         temperature (K) </span>
+<span class="sd">    calculate the saturation mixing ratio (kg/kg) at (temp,press)</span>
 
-<span class="sd">   press: float</span>
-<span class="sd">         pressure (Pa)</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ---------</span>
 
-<span class="sd">   Returns</span>
-<span class="sd">   -------</span>
-<span class="sd">       </span>
-<span class="sd">    rsat: float</span>
-<span class="sd">          satruation mixing ratio  (kg/kg)</span>
+<span class="sd">    temp: float</span>
+<span class="sd">          temperature (K)</span>
+
+<span class="sd">    press: float</span>
+<span class="sd">          pressure (Pa)</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">     rsat: float</span>
+<span class="sd">           satruation mixing ratio  (kg/kg)</span>
 <span class="sd">    """</span>
     <span class="n">esat</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">temp</span><span class="p">)</span>
     <span class="n">rsat</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">esat</span> <span class="o">/</span> <span class="p">(</span><span class="n">press</span> <span class="o">-</span> <span class="n">esat</span><span class="p">)</span>
@@ -232,7 +249,7 @@
 
 <div class="viewcode-block" id="tinvert_rsat">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.tinvert_rsat">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">tinvert_rsat</span><span class="p">(</span><span class="n">Tstart</span><span class="p">,</span> <span class="n">rsat</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tinvert_rsat</span><span class="p">(</span><span class="n">Tstart</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rsat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    rootfind the temp that produces rsat at press.</span>
 
@@ -245,7 +262,7 @@
 <span class="sd">    rsat : float</span>
 <span class="sd">           saturation mixing ratio (kg/kg)</span>
 
-<span class="sd">    press : float </span>
+<span class="sd">    press : float</span>
 <span class="sd">            pressure (hPa)</span>
 
 <span class="sd">    Returns</span>
@@ -259,9 +276,17 @@
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_theta</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_theta</span><span class="p">(</span>
+    <span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_theta">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_theta">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_theta</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">rv</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_theta</span><span class="p">(</span>
+    <span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Computes potential temperature.</span>
 <span class="sd">    Allows for either temp,p or T,p,rv as inputs.</span>
@@ -286,14 +311,14 @@
 <span class="sd">    thetaOut : float</span>
 <span class="sd">        Potential temperature (K).</span>
 
-<span class="sd">    </span>
+
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 
 <span class="sd">    NameError</span>
 <span class="sd">        If an incorrect number of arguments is provided.</span>
-<span class="sd">    </span>
-<span class="sd">    </span>
+
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Emanuel p. 111 4.2.11</span>
@@ -301,28 +326,36 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; find_theta(300., 8.e4) # Only 'temp' and 'press' are input.</span>
-<span class="sd">    319.72798180767984</span>
-<span class="sd">    &gt;&gt;&gt; find_theta(300., 8.e4, rv=0.001) # 'temp', 'press', and 'rv' all input.</span>
-<span class="sd">    319.72309475657323</span>
-<span class="sd">    </span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_theta(300., 8.e4), 319.728, rtol=1e-3) # Only 'temp' and 'press' are input.</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_theta(300., 8.e4, rv=0.001), 319.723, rtol=1e-3) # 'temp', 'press', and 'rv' all input.</span>
+<span class="sd">    True</span>
+
 <span class="sd">    """</span>
 
-    <span class="n">power</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.</span> <span class="o">-</span> <span class="mf">0.24</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span>
-    <span class="n">thetaOut</span> <span class="o">=</span> <span class="n">temp</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">p0</span> <span class="o">/</span> <span class="n">press</span><span class="p">)</span><span class="o">**</span><span class="n">power</span>
+    <span class="n">power</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.24</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span>
+    <span class="n">thetaOut</span> <span class="o">=</span> <span class="n">temp</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">p0</span> <span class="o">/</span> <span class="n">press</span><span class="p">)</span> <span class="o">**</span> <span class="n">power</span>
     <span class="k">return</span> <span class="n">thetaOut</span></div>
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_dry_adiabat</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_dry_adiabat</span><span class="p">(</span>
+    <span class="n">theta</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="make_dry_adiabat">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.make_dry_adiabat">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">make_dry_adiabat</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">rv</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_dry_adiabat</span><span class="p">(</span>
+    <span class="n">theta</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    make_dry_adiabat(theta, press)</span>
 
-<span class="sd">    Calculates the temperature given potential temperatures </span>
+<span class="sd">    Calculates the temperature given potential temperatures</span>
 <span class="sd">    along a specified pressure profile.</span>
-<span class="sd">    </span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Theta : float</span>
@@ -337,23 +370,31 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; make_dry_adiabat(300., 100000)</span>
-<span class="sd">    300.</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(make_dry_adiabat(300., 100000), 300, rtol=1e-3)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
-    <span class="n">power</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.</span> <span class="o">-</span> <span class="mf">0.24</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span>
+    <span class="n">power</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.24</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span>
     <span class="n">tempOut</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">*</span> <span class="p">(</span><span class="n">press</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">p0</span><span class="p">)</span> <span class="o">**</span> <span class="n">power</span>
     <span class="k">return</span> <span class="n">tempOut</span></div>
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertTempToSkew</span><span class="p">(</span><span class="n">Temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertTempToSkew</span><span class="p">(</span>
+    <span class="n">Temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="convertTempToSkew">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.convertTempToSkew">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">convertTempToSkew</span><span class="p">(</span><span class="n">Temp</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">skew</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertTempToSkew</span><span class="p">(</span>
+    <span class="n">Temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    convertTempToSkew(Temp, press, skew)</span>
 
 <span class="sd">    Determines the transformed temperature in plotting coordinates.</span>
-<span class="sd">    </span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Temp : float</span>
@@ -370,9 +411,9 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; convertTempToSkew(30., 800. , 30)</span>
-<span class="sd">    -170.53835183003781</span>
-<span class="sd">    </span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(convertTempToSkew(30., 800. , 30), -170.538, rtol=1e-3)</span>
+<span class="sd">    True</span>
+
 <span class="sd">    """</span>
 
     <span class="n">tempOut</span> <span class="o">=</span> <span class="n">Temp</span> <span class="o">-</span> <span class="n">skew</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">press</span><span class="p">)</span>
@@ -380,15 +421,23 @@
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertSkewToTemp</span><span class="p">(</span><span class="n">xcoord</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertSkewToTemp</span><span class="p">(</span>
+    <span class="n">xcoord</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="convertSkewToTemp">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.convertSkewToTemp">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">convertSkewToTemp</span><span class="p">(</span><span class="n">xcoord</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">skew</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convertSkewToTemp</span><span class="p">(</span>
+    <span class="n">xcoord</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">skew</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    convertSkewToTemp(xcoord, press, skew)</span>
 
 <span class="sd">    Determines temperature from knowledge of a plotting coordinate</span>
 <span class="sd">    system and corresponding plot skew.</span>
-<span class="sd">    </span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    xcoord : int</span>
@@ -405,9 +454,9 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; convertSkewToTemp(-170.53835183003781, 800., 30)</span>
-<span class="sd">    30.0</span>
-<span class="sd">    </span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(convertSkewToTemp(-170.53835183003781, 800., 30), 30, rtol=1e-3)</span>
+<span class="sd">    True</span>
+
 <span class="sd">    """</span>
     <span class="n">Temp</span> <span class="o">=</span> <span class="n">xcoord</span> <span class="o">+</span> <span class="n">skew</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">press</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">Temp</span></div>
@@ -416,7 +465,7 @@
 
 <div class="viewcode-block" id="find_thetaes">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_thetaes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaes</span><span class="p">(</span><span class="n">Temp</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaes</span><span class="p">(</span><span class="n">Temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the true equivalent potential temperature of an air</span>
 <span class="sd">    parcel assuming saturation</span>
@@ -448,8 +497,8 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; find_thetaes(300., 8.e4)</span>
-<span class="sd">    399.53931578042267</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaes(300., 8.e4), 395.326, rtol=1e-3)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="c1"># The parcel is saturated - prohibit supersaturation with Td &gt; T.</span>
     <span class="n">Td</span> <span class="o">=</span> <span class="n">Temp</span>
@@ -458,15 +507,23 @@
     <span class="c1">#</span>
     <span class="c1"># peg this at 450 so rootfinder won't blow up</span>
     <span class="c1">#</span>
-    <span class="k">if</span> <span class="n">thetaep</span> <span class="o">&gt;</span> <span class="mf">450.</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">thetaep</span> <span class="o">&gt;</span> <span class="mf">450.0</span><span class="p">:</span>
         <span class="n">thetaep</span> <span class="o">=</span> <span class="mi">450</span>
     <span class="k">return</span> <span class="n">thetaep</span></div>
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Tv</span><span class="p">(</span><span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rvap</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rl</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Tv</span><span class="p">(</span>
+    <span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rvap</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rl</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_Tv">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_Tv">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_Tv</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">rvap</span><span class="p">,</span> <span class="n">rl</span><span class="o">=</span><span class="mf">0.</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Tv</span><span class="p">(</span>
+    <span class="n">temp</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rvap</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">rl</span><span class="p">:</span> <span class="n">FloatOrArray</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculate the density (virtual) temperature</span>
 
@@ -496,10 +553,10 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; find_Tv(300.,1.e-2)# Parcel is unsaturated.</span>
-<span class="sd">    301.866</span>
-<span class="sd">    &gt;&gt;&gt; find_Tv(280.,1.e-2, 1.e-3)  #Parcel is saturated</span>
-<span class="sd">    281.4616</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_Tv(300.,1.e-2), 301.866, rtol=1e-3)# Parcel is unsaturated.</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_Tv(280.,1.e-2, 1.e-3), 281.462, rtol=1e-3)  #Parcel is saturated</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">temp</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">rvap</span> <span class="o">-</span> <span class="n">rl</span><span class="p">)</span></div>
 
@@ -507,7 +564,7 @@
 
 <div class="viewcode-block" id="find_thetaet">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_thetaet">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaet</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaet</span><span class="p">(</span><span class="n">Td</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the true equivalent potential temperature of a</span>
 <span class="sd">    parcel from its entropy</span>
@@ -543,17 +600,17 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; find_thetaet(300.,1.e-2, 280., 8.e4) # Parcel is saturated.</span>
-<span class="sd">    319.3543617606212</span>
-<span class="sd">    &gt;&gt;&gt; find_thetaet(280.,1.e-2, 300., 8.e4)  #Parcel is unsaturated</span>
-<span class="sd">    342.52792353970784</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaet(300.,1.e-2, 280., 8.e4), 319.354, rtol=1e-3) # Parcel is saturated.</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaet(280.,1.e-2, 300., 8.e4), 341.470, rtol=1e-3)  #Parcel is unsaturated</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">Td</span> <span class="o">&lt;</span> <span class="n">T</span><span class="p">:</span>
-        <span class="c1">#parcel is unsaturated</span>
-        <span class="p">[</span><span class="n">Tlcl</span><span class="p">,</span> <span class="n">plcl</span><span class="p">]</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="c1"># parcel is unsaturated</span>
+        <span class="p">[</span><span class="n">_Tlcl</span><span class="p">,</span> <span class="n">_plcl</span><span class="p">]</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">find_rsat</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1">#parcel is saturated -- prohibit supersaturation with Td &gt; T</span>
+        <span class="c1"># parcel is saturated -- prohibit supersaturation with Td &gt; T</span>
         <span class="n">Td</span> <span class="o">=</span> <span class="n">T</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">find_rsat</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
     <span class="n">e</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">Td</span><span class="p">)</span>
@@ -563,11 +620,10 @@
     <span class="c1"># turn off water vapor if not in liquid water saturation</span>
     <span class="c1"># domain</span>
     <span class="c1">#</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">vapor_term</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">e</span> <span class="o">&gt;</span> <span class="mf">1.e5</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">esat</span> <span class="o">&gt;</span> <span class="mf">1.e5</span><span class="p">)</span> \
-       <span class="ow">or</span> <span class="p">(</span><span class="n">e</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">esat</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">vapor_term</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">e</span> <span class="o">&gt;</span> <span class="mf">1.0e5</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">esat</span> <span class="o">&gt;</span> <span class="mf">1.0e5</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">e</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">esat</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
         <span class="n">vapor_term</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">e</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#print('thetaet: ',e,esat,T,Td,p,vapor_term)</span>
+    <span class="c1"># print('thetaet: ',e,esat,T,Td,p,vapor_term)</span>
     <span class="n">pd</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">e</span>  <span class="c1"># dry</span>
     <span class="n">cp</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">+</span> <span class="n">rt</span> <span class="o">*</span> <span class="n">c</span><span class="o">.</span><span class="n">cl</span>
     <span class="n">lv</span> <span class="o">=</span> <span class="n">find_lv</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
@@ -577,17 +633,16 @@
     <span class="c1">#</span>
     <span class="c1"># peg this at 450 so rootfinder won't blow up</span>
     <span class="c1">#</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">thetaet</span> <span class="o">&gt;</span> <span class="mf">450.</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">thetaet</span> <span class="o">&gt;</span> <span class="mf">450.0</span><span class="p">:</span>
         <span class="n">thetaet</span> <span class="o">=</span> <span class="mi">450</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">thetaet</span> <span class="o">&lt;</span> <span class="mf">100.</span><span class="p">):</span>
-        <span class="n">thetaet</span> <span class="o">=</span> <span class="mf">100.</span>
+    <span class="n">thetaet</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">thetaet</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">thetaet</span></div>
 
 
 
 <div class="viewcode-block" id="find_thetaep">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_thetaep">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaep</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_thetaep</span><span class="p">(</span><span class="n">Td</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the pseudo equivalent potential temperature of a</span>
 <span class="sd">    parcel using Bolton's formula</span>
@@ -629,39 +684,38 @@
 <span class="sd">    # note difference between true thetae (find_thetaes and find_thetaet)</span>
 <span class="sd">    # and pseudo-adiabat (find_thetaep)</span>
 
-<span class="sd">    &gt;&gt;&gt; find_thetaep(280., 300., 8.e4) # Parcel is unsaturated.</span>
-<span class="sd">    344.99830738253371</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaep(280., 300., 8.e4), 344.998, rtol=1e-3) # Parcel is unsaturated.</span>
+<span class="sd">    True</span>
 
 <span class="sd">    &gt;&gt;&gt; rt = find_rsat(280, 8.e4)</span>
-<span class="sd">    &gt;&gt;&gt; find_thetaet(280., rt, 300., 8.e4) # Parcel is unsaturated.</span>
-<span class="sd">    342.93068265625539</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaet(280., rt, 300., 8.e4), 341.862, rtol=1e-3) # Parcel is unsaturated.</span>
+<span class="sd">    True</span>
 
 
-<span class="sd">    &gt;&gt;&gt; find_thetaep(280., 280., 8.e4) # Parcel is saturated.</span>
-<span class="sd">    321.5302927767795</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaep(280., 280., 8.e4), 321.53, rtol=1e-3) # Parcel is saturated.</span>
+<span class="sd">    True</span>
 
 
-<span class="sd">    &gt;&gt;&gt; find_thetaes(280., 8.e4) # Parcel is saturated.</span>
-<span class="sd">    319.72687107952828</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_thetaes(280., 8.e4), 319.727, rtol=1e-3) # Parcel is saturated.</span>
+<span class="sd">    True</span>
 
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">Td</span> <span class="o">&lt;</span> <span class="n">T</span><span class="p">:</span>
-        <span class="c1">#parcel is unsaturated</span>
-        <span class="p">[</span><span class="n">Tlcl</span><span class="p">,</span> <span class="n">plcl</span><span class="p">]</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="c1"># parcel is unsaturated</span>
+        <span class="p">[</span><span class="n">Tlcl</span><span class="p">,</span> <span class="n">_plcl</span><span class="p">]</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">find_rsat</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1">#parcel is saturated -- prohibit supersaturation with Td &gt; T</span>
+        <span class="c1"># parcel is saturated -- prohibit supersaturation with Td &gt; T</span>
         <span class="n">Tlcl</span> <span class="o">=</span> <span class="n">T</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">find_rsat</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
 
     <span class="n">thetaval</span> <span class="o">=</span> <span class="n">find_theta</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">rv</span><span class="p">)</span>
-    <span class="n">thetaepOut</span> <span class="o">=</span> <span class="n">thetaval</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">rv</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mf">0.81</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span> \
-                                   <span class="o">*</span> <span class="p">(</span><span class="mf">3376.</span> <span class="o">/</span> <span class="n">Tlcl</span> <span class="o">-</span> <span class="mf">2.54</span><span class="p">))</span>
+    <span class="n">thetaepOut</span> <span class="o">=</span> <span class="n">thetaval</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">rv</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mf">0.81</span> <span class="o">*</span> <span class="n">rv</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">3376.0</span> <span class="o">/</span> <span class="n">Tlcl</span> <span class="o">-</span> <span class="mf">2.54</span><span class="p">))</span>
     <span class="c1">#</span>
     <span class="c1"># peg this at 450 so rootfinder won't blow up</span>
     <span class="c1">#</span>
 
-    <span class="k">if</span> <span class="p">(</span><span class="n">thetaepOut</span> <span class="o">&gt;</span> <span class="mf">450.</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">thetaepOut</span> <span class="o">&gt;</span> <span class="mf">450.0</span><span class="p">:</span>
         <span class="n">thetaepOut</span> <span class="o">=</span> <span class="mi">450</span>
 
     <span class="k">return</span> <span class="n">thetaepOut</span></div>
@@ -670,7 +724,7 @@
 
 <div class="viewcode-block" id="find_lcl">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_lcl">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_lcl</span><span class="p">(</span><span class="n">Td</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">T</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    find_lcl(Td, T, p)</span>
 
@@ -701,13 +755,13 @@
 
 <span class="sd">    NameError</span>
 <span class="sd">        If the air is saturated at a given Td and T (ie. Td &gt;= T)</span>
-<span class="sd">    </span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
 <span class="sd">    &gt;&gt;&gt; [Tlcl, plcl] =  find_lcl(280., 300., 8.e4)</span>
-<span class="sd">    &gt;&gt;&gt; print(np.array([Tlcl, plcl]))</span>
-<span class="sd">    [   275.7625  59518.9287]</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose([Tlcl, plcl], [275.763, 59518.9], rtol=1e-3)</span>
+<span class="sd">    True</span>
 <span class="sd">    &gt;&gt;&gt; find_lcl(300., 280., 8.e4)</span>
 <span class="sd">    Traceback (most recent call last):</span>
 <span class="sd">        ...</span>
@@ -716,22 +770,21 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Emanuel 4.6.24 p. 130 and 4.6.22 p. 129</span>
-<span class="sd">    </span>
+
 <span class="sd">    """</span>
-    <span class="n">hit</span> <span class="o">=</span> <span class="n">Td</span> <span class="o">&gt;=</span> <span class="n">T</span>
-    <span class="k">if</span> <span class="n">hit</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s1">'parcel is saturated at this pressure'</span><span class="p">)</span>
+    <span class="c1"># plain truth test: Td &gt;= T gives np.True_ (not True) for numpy floats</span>
+    <span class="k">if</span> <span class="n">Td</span> <span class="o">&gt;=</span> <span class="n">T</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s2">"parcel is saturated at this pressure"</span><span class="p">)</span>
 
     <span class="n">e</span> <span class="o">=</span> <span class="n">find_esat</span><span class="p">(</span><span class="n">Td</span><span class="p">)</span>
     <span class="n">ehPa</span> <span class="o">=</span> <span class="n">e</span> <span class="o">*</span> <span class="mf">0.01</span>
-    <span class="c1">#Bolton's formula requires hPa.</span>
+    <span class="c1"># Bolton's formula requires hPa.</span>
     <span class="c1"># This is is an empircal fit from for LCL temp from Bolton, 1980 MWR.</span>
-    <span class="n">Tlcl</span> <span class="o">=</span> <span class="p">(</span><span class="mf">2840.</span> <span class="o">/</span> <span class="p">(</span><span class="mf">3.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ehPa</span><span class="p">)</span> <span class="o">-</span> <span class="mf">4.805</span><span class="p">))</span> <span class="o">+</span> <span class="mf">55.</span>
+    <span class="n">Tlcl</span> <span class="o">=</span> <span class="p">(</span><span class="mf">2840.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">3.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ehPa</span><span class="p">)</span> <span class="o">-</span> <span class="mf">4.805</span><span class="p">))</span> <span class="o">+</span> <span class="mf">55.0</span>
 
     <span class="n">r</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span> <span class="o">*</span> <span class="n">e</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">e</span><span class="p">)</span>
     <span class="n">cp</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">c</span><span class="o">.</span><span class="n">cpv</span>
-    <span class="n">logplcl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="n">cp</span> <span class="o">/</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span><span class="p">))</span> <span class="o">*</span> \
-              <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">Tlcl</span> <span class="o">/</span> <span class="n">T</span><span class="p">)</span>
+    <span class="n">logplcl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="n">cp</span> <span class="o">/</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">Rd</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">eps</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">Tlcl</span> <span class="o">/</span> <span class="n">T</span><span class="p">)</span>
     <span class="n">plcl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">logplcl</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">Tlcl</span><span class="p">,</span> <span class="n">plcl</span></div>
@@ -740,7 +793,7 @@
 
 <div class="viewcode-block" id="find_rvrl">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_rvrl">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_rvrl</span><span class="p">(</span><span class="n">Temp</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_rvrl</span><span class="p">(</span><span class="n">Temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rT</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Computes the vapour and liquid water mixing ratios.</span>
 
@@ -770,18 +823,18 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; print(np.array(find_rvrl(250., 0.01, 8.e4))*1.e3)</span>
-<span class="sd">    [ 0.7433  9.2567]</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(np.array(find_rvrl(250., 0.01, 8.e4))*1.e3, [0.743315, 9.25669], rtol=1e-3)</span>
+<span class="sd">    True</span>
 
-<span class="sd">    &gt;&gt;&gt; print(np.array(find_rvrl(305., 0.01, 8.e4))*1.e3)</span>
-<span class="sd">    [ 10.   0.]</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(np.array(find_rvrl(305., 0.01, 8.e4))*1.e3, [10, 0], rtol=1e-3)</span>
+<span class="sd">    True</span>
 
 <span class="sd">    """</span>
     <span class="n">rsVal</span> <span class="o">=</span> <span class="n">find_rsat</span><span class="p">(</span><span class="n">Temp</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">rsVal</span> <span class="o">&gt;</span> <span class="n">rT</span><span class="p">:</span>  <span class="c1">#unsaturated</span>
+    <span class="k">if</span> <span class="n">rsVal</span> <span class="o">&gt;</span> <span class="n">rT</span><span class="p">:</span>  <span class="c1"># unsaturated</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">rT</span>
         <span class="n">rl</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">else</span><span class="p">:</span>  <span class="c1">#saturated</span>
+    <span class="k">else</span><span class="p">:</span>  <span class="c1"># saturated</span>
         <span class="n">rv</span> <span class="o">=</span> <span class="n">rsVal</span>
         <span class="n">rl</span> <span class="o">=</span> <span class="n">rT</span> <span class="o">-</span> <span class="n">rv</span>
     <span class="k">return</span> <span class="n">rv</span><span class="p">,</span> <span class="n">rl</span></div>
@@ -790,32 +843,35 @@
 
 <div class="viewcode-block" id="find_Tmoist">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_Tmoist">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_Tmoist</span><span class="p">(</span><span class="n">thetaE0</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">use_theta</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Tmoist</span><span class="p">(</span><span class="n">thetaE0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">use_theta</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the temperatures along a moist adiabat.</span>
-<span class="sd">    </span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 
 <span class="sd">    thetaE0 : float</span>
 <span class="sd">        Initial equivalent potential temperature (K).</span>
-<span class="sd">    press : float or array_like</span>
+<span class="sd">    press : float</span>
 <span class="sd">        Pressure (Pa).</span>
+<span class="sd">    use_theta : bool, optional</span>
+<span class="sd">        Below 150 hPa, follow the dry adiabat theta = thetaE0 instead.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Temp : float or array_like</span>
-<span class="sd">        Temperature (K) of thetaE0 adiabat at 'press'.</span>
+<span class="sd">    Temp : float</span>
+<span class="sd">        Temperature (K) of thetaE0 adiabat at 'press', or nan if no</span>
+<span class="sd">        bracket for the root was found.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; np.array([find_Tmoist(300., 8.e4)])</span>
-<span class="sd">    array([ 271.0638])</span>
-<span class="sd">    &gt;&gt;&gt; find_Tmoist(330., 8.e4)</span>
-<span class="sd">    283.7226584032411</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_Tmoist(300., 8.e4), 271.064, rtol=1e-3)</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_Tmoist(330., 8.e4), 283.723, rtol=1e-3)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="n">Tstart</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Tc</span>
-    <span class="k">if</span> <span class="n">use_theta</span> <span class="ow">and</span> <span class="n">press</span> <span class="o">&lt;</span> <span class="mf">150.e2</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">use_theta</span> <span class="ow">and</span> <span class="n">press</span> <span class="o">&lt;</span> <span class="mf">150.0e2</span><span class="p">:</span>
         <span class="n">diff_fun</span> <span class="o">=</span> <span class="n">theta_diff</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">diff_fun</span> <span class="o">=</span> <span class="n">thetaes_diff</span>
@@ -831,7 +887,7 @@
 
 <div class="viewcode-block" id="thetaes_diff">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.thetaes_diff">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">thetaes_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">thetaE0</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">thetaes_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">thetaE0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    use true thetae (thetaes) for rootfinder</span>
 
@@ -850,11 +906,11 @@
 <span class="sd">        The difference between the values of 'thetaEguess' and</span>
 <span class="sd">        'thetaE0'. This difference is then compared to the tolerance</span>
 <span class="sd">        allowed by brenth.</span>
-<span class="sd">        </span>
+
 <span class="sd">    """</span>
     <span class="n">thetaes_guess</span> <span class="o">=</span> <span class="n">find_thetaes</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
 
-    <span class="c1">#when this result is small enough we're done</span>
+    <span class="c1"># when this result is small enough we're done</span>
     <span class="n">the_diff</span> <span class="o">=</span> <span class="n">thetaes_guess</span> <span class="o">-</span> <span class="n">thetaE0</span>
     <span class="k">return</span> <span class="n">the_diff</span></div>
 
@@ -862,7 +918,7 @@
 
 <div class="viewcode-block" id="theta_diff">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.theta_diff">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">theta_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">theta_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">theta0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    use  theta for rootfinder</span>
 
@@ -879,11 +935,11 @@
 <span class="sd">        The difference between the values of 'thetaEguess' and</span>
 <span class="sd">        'thetaE0'. This difference is then compared to the tolerance</span>
 <span class="sd">        allowed by brenth.</span>
-<span class="sd">        </span>
+
 <span class="sd">    """</span>
     <span class="n">theta_guess</span> <span class="o">=</span> <span class="n">find_theta</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
 
-    <span class="c1">#when this result is small enough we're done</span>
+    <span class="c1"># when this result is small enough we're done</span>
     <span class="n">the_diff</span> <span class="o">=</span> <span class="n">theta_guess</span> <span class="o">-</span> <span class="n">theta0</span>
     <span class="k">return</span> <span class="n">the_diff</span></div>
 
@@ -891,7 +947,7 @@
 
 <div class="viewcode-block" id="thetaep_diff">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.thetaep_diff">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">thetaep_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">thetaE0</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">thetaep_diff</span><span class="p">(</span><span class="n">Tguess</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">thetaE0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    use pseudo thetae (thetaep) for rootfinder</span>
 
@@ -910,11 +966,11 @@
 <span class="sd">        The difference between the values of 'thetaEguess' and</span>
 <span class="sd">        'thetaE0'. This difference is then compared to the tolerance</span>
 <span class="sd">        allowed by brenth.</span>
-<span class="sd">        </span>
+
 <span class="sd">    """</span>
     <span class="n">thetaes_guess</span> <span class="o">=</span> <span class="n">find_thetaep</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">Tguess</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
 
-    <span class="c1">#when this result is small enough we're done</span>
+    <span class="c1"># when this result is small enough we're done</span>
     <span class="n">the_diff</span> <span class="o">=</span> <span class="n">thetaes_guess</span> <span class="o">-</span> <span class="n">thetaE0</span>
     <span class="k">return</span> <span class="n">the_diff</span></div>
 
@@ -922,7 +978,9 @@
 
 <div class="viewcode-block" id="tinvert_thetae">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.tinvert_thetae">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">tinvert_thetae</span><span class="p">(</span><span class="n">thetaeVal</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tinvert_thetae</span><span class="p">(</span>
+    <span class="n">thetaeVal</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rT</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    temp,rv,rl=tinvert_thetae(thetaeVal, rT, press)</span>
 
@@ -957,16 +1015,15 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; tinvert_thetae(300., 0.001, 8.e4)</span>
-<span class="sd">    (278.683729619619, 0.001, 0)</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(tinvert_thetae(300., 0.001, 8.e4), [278.684, 0.001, 0], rtol=1e-3)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">press</span> <span class="o">&gt;</span> <span class="mf">1.e5</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s1">'expecting pressure level less than 100000 Pa'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">press</span> <span class="o">&gt;</span> <span class="mf">1.0e5</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="s2">"expecting pressure level less than 100000 Pa"</span><span class="p">)</span>
     <span class="c1"># The temperature has to be somewhere between thetae</span>
     <span class="c1"># (T at surface) and -40 deg. C (no ice).</span>
     <span class="n">Tstart</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">Tc</span>
-    <span class="n">brackets</span> <span class="o">=</span> <span class="n">rf</span><span class="o">.</span><span class="n">find_interval</span><span class="p">(</span><span class="n">find_resid_thetae</span><span class="p">,</span> <span class="n">Tstart</span><span class="p">,</span> <span class="n">thetaeVal</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span>
-                                <span class="n">press</span><span class="p">)</span>
+    <span class="n">brackets</span> <span class="o">=</span> <span class="n">rf</span><span class="o">.</span><span class="n">find_interval</span><span class="p">(</span><span class="n">find_resid_thetae</span><span class="p">,</span> <span class="n">Tstart</span><span class="p">,</span> <span class="n">thetaeVal</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="n">theTemp</span> <span class="o">=</span> <span class="n">rf</span><span class="o">.</span><span class="n">fzero</span><span class="p">(</span><span class="n">find_resid_thetae</span><span class="p">,</span> <span class="n">brackets</span><span class="p">,</span> <span class="n">thetaeVal</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="n">rv</span><span class="p">,</span> <span class="n">rl</span> <span class="o">=</span> <span class="n">find_rvrl</span><span class="p">(</span><span class="n">theTemp</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">theTemp</span><span class="p">,</span> <span class="n">rv</span><span class="p">,</span> <span class="n">rl</span></div>
@@ -975,36 +1032,38 @@
 
 <div class="viewcode-block" id="find_resid_thetae">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_resid_thetae">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_resid_thetae</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">thetaeVal</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_resid_thetae</span><span class="p">(</span>
+    <span class="n">Tguess</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">thetaeVal</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rT</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">   Calculate residual between target thetaeVal and guess to</span>
-<span class="sd">   rootfind temperature for constant thetae</span>
-<span class="sd">   </span>
-<span class="sd">   Parameters</span>
-<span class="sd">   ----------</span>
-<span class="sd">      </span>
-<span class="sd">   Tguess: float</span>
-<span class="sd">           (K) guess temperature from rootfinder </span>
+<span class="sd">    Calculate residual between target thetaeVal and guess to</span>
+<span class="sd">    rootfind temperature for constant thetae</span>
 
-<span class="sd">   rsat:   float</span>
-<span class="sd">           (kg/kg) target saturation mixing ratio</span>
-<span class="sd">            </span>
-<span class="sd">   press:  float</span>
-<span class="sd">           (hPa) pressure level for rootfind</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
 
-<span class="sd">   Returns</span>
-<span class="sd">   ------- </span>
-<span class="sd">   </span>
-<span class="sd">   residual: float</span>
-<span class="sd">             (kg/kg) differnce between target and guess rsat</span>
+<span class="sd">    Tguess: float</span>
+<span class="sd">            (K) guess temperature from rootfinder</span>
 
-<span class="sd">   References</span>
-<span class="sd">   ----------</span>
-<span class="sd">      </span>
-<span class="sd">   see thompkins 2.20</span>
-<span class="sd">   """</span>
+<span class="sd">    rsat:   float</span>
+<span class="sd">            (kg/kg) target saturation mixing ratio</span>
 
-    <span class="n">rv</span><span class="p">,</span> <span class="n">rl</span> <span class="o">=</span> <span class="n">find_rvrl</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
+<span class="sd">    press:  float</span>
+<span class="sd">            (hPa) pressure level for rootfind</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    residual: float</span>
+<span class="sd">              (kg/kg) differnce between target and guess rsat</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    see thompkins 2.20</span>
+<span class="sd">    """</span>
+
+    <span class="n">rv</span><span class="p">,</span> <span class="n">_rl</span> <span class="o">=</span> <span class="n">find_rvrl</span><span class="p">(</span><span class="n">Tguess</span><span class="p">,</span> <span class="n">rT</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="n">tdGuess</span> <span class="o">=</span> <span class="n">find_Td</span><span class="p">(</span><span class="n">rv</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="c1"># Iterate on Tguess until this function is</span>
     <span class="c1"># zero to within tolerance.</span>
@@ -1012,11 +1071,13 @@
 
 
 
-
-
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_buoy</span><span class="p">(</span><span class="n">adia_Tv</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">env_Tv</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_buoy</span><span class="p">(</span><span class="n">adia_Tv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">env_Tv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_buoy">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_buoy">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_buoy</span><span class="p">(</span><span class="n">adia_Tv</span><span class="p">,</span> <span class="n">env_Tv</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_buoy</span><span class="p">(</span><span class="n">adia_Tv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">env_Tv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the buoyancy given an parcel and environment virtural temp</span>
 
@@ -1037,14 +1098,14 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; find_buoy(286.,285.)</span>
-<span class="sd">    0.03438596491228071</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_buoy(286.,285.), 0.034386, rtol=1e-3)</span>
+<span class="sd">    True</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
 <span class="sd">    Thompkins equation 3.3</span>
-<span class="sd">    </span>
+
 <span class="sd">    """</span>
     <span class="n">buoy</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">g0</span> <span class="o">*</span> <span class="p">(</span><span class="n">adia_Tv</span> <span class="o">-</span> <span class="n">env_Tv</span><span class="p">)</span> <span class="o">/</span> <span class="n">env_Tv</span>
     <span class="k">return</span> <span class="n">buoy</span></div>
@@ -1053,7 +1114,7 @@
 
 <div class="viewcode-block" id="find_thetal">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_thetal">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_thetal</span><span class="p">(</span><span class="n">press</span><span class="p">,</span> <span class="n">temp</span><span class="p">,</span> <span class="n">rt</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_thetal</span><span class="p">(</span><span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">temp</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">rt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the true equivalent potential temperature of an air</span>
 <span class="sd">    parcel assuming saturation</span>
@@ -1076,7 +1137,7 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Empirical fit </span>
+<span class="sd">    Empirical fit</span>
 
 
 <span class="sd">    References</span>
@@ -1089,7 +1150,7 @@
     <span class="k">if</span> <span class="n">saturated</span><span class="p">:</span>
         <span class="n">rl</span> <span class="o">=</span> <span class="n">rt</span> <span class="o">-</span> <span class="n">rsat</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">rl</span> <span class="o">=</span> <span class="mf">0.</span>
+        <span class="n">rl</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">lv</span> <span class="o">=</span> <span class="n">find_lv</span><span class="p">(</span><span class="n">temp</span><span class="p">)</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">find_theta</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">press</span><span class="p">)</span>
     <span class="n">thetal</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">lv</span> <span class="o">*</span> <span class="n">rl</span> <span class="o">/</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">cpd</span> <span class="o">*</span> <span class="n">temp</span><span class="p">))</span>
@@ -1097,9 +1158,13 @@
 
 
 
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Td</span><span class="p">(</span><span class="n">rv</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Td</span><span class="p">(</span><span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span> <span class="o">...</span>
 <div class="viewcode-block" id="find_Td">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.find_Td">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_Td</span><span class="p">(</span><span class="n">rv</span><span class="p">,</span> <span class="n">press</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_Td</span><span class="p">(</span><span class="n">rv</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">,</span> <span class="n">press</span><span class="p">:</span> <span class="n">FloatOrArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatOrArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculates the due point temperature of an air parcel.</span>
 
@@ -1120,17 +1185,17 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; find_Td(0.001, 8.e4)</span>
-<span class="sd">    253.39429263963504</span>
+<span class="sd">    &gt;&gt;&gt; np.allclose(find_Td(0.001, 8.e4), 253.394, rtol=1e-3)</span>
+<span class="sd">    True</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
 <span class="sd">    Emanuel 4.4.14 p. 117</span>
-<span class="sd">    </span>
+
 <span class="sd">    """</span>
     <span class="n">e</span> <span class="o">=</span> <span class="n">rv</span> <span class="o">*</span> <span class="n">press</span> <span class="o">/</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">eps</span> <span class="o">+</span> <span class="n">rv</span><span class="p">)</span>
-    <span class="n">denom</span> <span class="o">=</span> <span class="p">(</span><span class="mf">17.67</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">e</span> <span class="o">/</span> <span class="mf">611.2</span><span class="p">))</span> <span class="o">-</span> <span class="mf">1.</span>
+    <span class="n">denom</span> <span class="o">=</span> <span class="p">(</span><span class="mf">17.67</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">e</span> <span class="o">/</span> <span class="mf">611.2</span><span class="p">))</span> <span class="o">-</span> <span class="mf">1.0</span>
     <span class="n">Td</span> <span class="o">=</span> <span class="mf">243.5</span> <span class="o">/</span> <span class="n">denom</span>
     <span class="n">Td</span> <span class="o">=</span> <span class="n">Td</span> <span class="o">+</span> <span class="mf">273.15</span>
     <span class="k">return</span> <span class="n">Td</span></div>
@@ -1139,28 +1204,26 @@
 
 <div class="viewcode-block" id="test_therm">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.thermfn.test_therm">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">test_therm</span><span class="p">():</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_therm</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">   execute unit tests for thermfn</span>
-<span class="sd">   """</span>
-    <span class="n">Tlcl</span><span class="p">,</span> <span class="n">plcl</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="mf">280.</span><span class="p">,</span> <span class="mf">300.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">)</span>
+<span class="sd">    execute unit tests for thermfn</span>
+<span class="sd">    """</span>
+    <span class="n">Tlcl</span><span class="p">,</span> <span class="n">plcl</span> <span class="o">=</span> <span class="n">find_lcl</span><span class="p">(</span><span class="mf">280.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">)</span>
     <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">Tlcl</span><span class="p">,</span> <span class="mf">275.7625</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
     <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">plcl</span><span class="p">,</span> <span class="mf">59518.928</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span>
-        <span class="n">find_thetaep</span><span class="p">(</span><span class="mf">280.</span><span class="p">,</span> <span class="mf">300.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">),</span>
-        <span class="mf">344.998307</span><span class="p">,</span>
-        <span class="n">decimal</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># Parcel is unsaturated.</span>
+        <span class="n">find_thetaep</span><span class="p">(</span><span class="mf">280.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">),</span> <span class="mf">344.998307</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">5</span>
+    <span class="p">)</span>  <span class="c1"># Parcel is unsaturated.</span>
     <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span>
-        <span class="n">find_thetaep</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">280.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">),</span>
-        <span class="mf">321.53029</span><span class="p">,</span>
-        <span class="n">decimal</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># Parcel is saturated.</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_esat</span><span class="p">(</span><span class="mf">300.</span><span class="p">),</span> <span class="mf">3534.51966</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_thetaes</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">),</span> <span class="mf">399.53931</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">find_esat</span><span class="p">([</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">310.</span><span class="p">]),</span> <span class="p">[</span><span class="mf">3534.51966</span><span class="p">,</span> <span class="mf">6235.53218</span><span class="p">])</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tmoist</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">),</span> <span class="mf">271.063785</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tmoist</span><span class="p">(</span><span class="mf">330.</span><span class="p">,</span> <span class="mf">8.e4</span><span class="p">),</span> <span class="mf">283.722658</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tv</span><span class="p">(</span><span class="mf">300.</span><span class="p">,</span> <span class="mf">1.e-2</span><span class="p">),</span> <span class="mf">301.866</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tv</span><span class="p">(</span><span class="mf">280.</span><span class="p">,</span> <span class="mf">1.e-2</span><span class="p">,</span> <span class="mf">1.e-3</span><span class="p">),</span> <span class="mf">281.4616</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span></div>
+        <span class="n">find_thetaep</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">280.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">),</span> <span class="mf">321.53029</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">5</span>
+    <span class="p">)</span>  <span class="c1"># Parcel is saturated.</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_esat</span><span class="p">(</span><span class="mf">300.0</span><span class="p">),</span> <span class="mf">3534.51966</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_thetaes</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">),</span> <span class="mf">395.32572</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">find_esat</span><span class="p">([</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">310.0</span><span class="p">]),</span> <span class="p">[</span><span class="mf">3534.51966</span><span class="p">,</span> <span class="mf">6235.53218</span><span class="p">])</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tmoist</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">),</span> <span class="mf">271.040973</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tmoist</span><span class="p">(</span><span class="mf">330.0</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">),</span> <span class="mf">283.912721</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tv</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">1.0e-2</span><span class="p">),</span> <span class="mf">301.866</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">ntest</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">find_Tv</span><span class="p">(</span><span class="mf">280.0</span><span class="p">,</span> <span class="mf">1.0e-2</span><span class="p">,</span> <span class="mf">1.0e-3</span><span class="p">),</span> <span class="mf">281.4616</span><span class="p">,</span> <span class="n">decimal</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span></div>
 
 
 

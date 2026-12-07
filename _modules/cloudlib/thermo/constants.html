@@ -12,7 +12,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ce990535"></script>
+      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -68,56 +68,66 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cloudlib.thermo.constants</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+
 <div class="viewcode-block" id="constants">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.constants.constants">[docs]</a>
-<span></span><span class="k">class</span><span class="w"> </span><span class="nc">constants</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">""" </span>
-<span class="sd">   A class containing constants relevant to atmospheric science.</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">constants</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A class containing constants relevant to atmospheric science.</span>
 
-<span class="sd">   Parameters</span>
-<span class="sd">   ----------</span>
+<span class="sd">    Frozen and takes no arguments: values can't be set on an instance,</span>
+<span class="sd">    and ``constants()`` always gives the values below. They can also be</span>
+<span class="sd">    read from the class itself, e.g. ``constants.Rd``.</span>
 
-<span class="sd">   none -- class variables only</span>
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
 
-<span class="sd">   References</span>
-<span class="sd">   ----------</span>
-<span class="sd">  </span>
-<span class="sd">   Emanuel appendix 2</span>
-<span class="sd">   </span>
-<span class="sd">   """</span>
-    <span class="n">pa2hPa</span><span class="o">=</span><span class="mf">1.e-2</span>
-    <span class="n">hPa2pa</span><span class="o">=</span><span class="mf">1.e2</span>
-    <span class="n">Tp</span> <span class="o">=</span> <span class="mf">273.16</span>
-    <span class="c1">#triple point in kelvin</span>
-    <span class="n">Tc</span> <span class="o">=</span> <span class="mf">273.15</span>
-    <span class="c1">#0 deg C in Kelvin</span>
-    <span class="n">eps</span> <span class="o">=</span> <span class="mf">0.622</span>
+<span class="sd">    Emanuel appendix 2</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">pa2hPa</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0e-2</span>
+    <span class="n">hPa2pa</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0e2</span>
+    <span class="n">Tp</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">273.16</span>
+    <span class="c1"># triple point in kelvin</span>
+    <span class="n">Tc</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">273.15</span>
+    <span class="c1"># 0 deg C in Kelvin</span>
+    <span class="n">eps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.622</span>
     <span class="c1"># Rd/Rv</span>
-    <span class="n">phi0</span> <span class="o">=</span> <span class="mf">9155.80612</span>
-    <span class="c1">#lv0/Tp  (J/kg/K</span>
-    <span class="n">es0</span> <span class="o">=</span> <span class="mf">6.112</span> <span class="c1">#hPa</span>
-    <span class="n">p0</span> <span class="o">=</span> <span class="mf">1.e5</span>  <span class="c1">#Pa</span>
-    <span class="n">lv0</span> <span class="o">=</span> <span class="mf">2.501e6</span>  <span class="c1">#J/kg</span>
-    <span class="c1"># J/kg</span>
-    <span class="n">Rv</span> <span class="o">=</span> <span class="mf">461.50</span>
+    <span class="n">phi0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">9155.80612</span>
+    <span class="c1"># lv0/Tp  (J/kg/K)</span>
+    <span class="n">es0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">6.112</span>
+    <span class="c1"># saturation vapor pressure at Tp (hPa)</span>
+    <span class="n">e0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">610.7</span>
+    <span class="c1"># saturation vapor pressure at Tc (Pa), reference value for clausius.esat</span>
+    <span class="n">p0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0e5</span>
+    <span class="c1"># Pa</span>
+    <span class="n">lv0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.501e6</span>
+    <span class="c1"># latent heat of vaporization at Tc (J/kg)</span>
+    <span class="n">Rv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">461.50</span>
     <span class="c1"># J/kg/K</span>
-    <span class="n">Rd</span> <span class="o">=</span> <span class="mf">287.04</span>
+    <span class="n">Rd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">287.04</span>
     <span class="c1"># J/kg/K</span>
-    <span class="n">cpv</span> <span class="o">=</span> <span class="mf">1870.</span>
+    <span class="n">cpv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1870.0</span>
     <span class="c1"># Heat capacity of water vapor (J/kg/K)</span>
-    <span class="n">cl</span> <span class="o">=</span> <span class="mf">4190.</span>
+    <span class="n">cl</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">4190.0</span>
     <span class="c1"># Heat capacity of liquid water (J/kg/K)</span>
-    <span class="n">cpd</span> <span class="o">=</span> <span class="mf">1005.7</span>
+    <span class="n">cpd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1005.7</span>
     <span class="c1"># Heat capacity of dry air (J/kg/K)</span>
-    <span class="n">delta</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps</span><span class="p">)</span><span class="o">/</span><span class="n">eps</span>  <span class="c1">#Thompkins 2.33 for Tv</span>
-    <span class="n">g0</span> <span class="o">=</span> <span class="mf">9.8</span>
+    <span class="n">delta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps</span><span class="p">)</span> <span class="o">/</span> <span class="n">eps</span>
+    <span class="c1"># Thompkins 2.33 for Tv</span>
+    <span class="n">g0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">9.8</span>
     <span class="c1"># m/s^2</span>
-    <span class="n">D</span> <span class="o">=</span> <span class="mf">2.36e-5</span>
+    <span class="n">D</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.36e-5</span>
     <span class="c1"># Diffusivity m^2/s^1</span>
     <span class="c1"># Note: fairly strong function of temperature</span>
     <span class="c1">#       and pressure -- this is at 100kPa, 10degC</span>
-    <span class="n">rhol</span> <span class="o">=</span> <span class="mf">1000.</span></div>
+    <span class="n">rhol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1000.0</span></div>
 
+    <span class="c1"># density of liquid water (kg/m^3)</span>
 </pre></div>
 
            </div>

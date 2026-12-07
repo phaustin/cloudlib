@@ -12,7 +12,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=31cb7652"></script>
+      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -69,11 +69,18 @@
              
   <h1>Source code for cloudlib.thermo.rootfinder</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">   Two convenience functions for rootfinding</span>
+<span class="sd">Two convenience functions for rootfinding</span>
 <span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gen_utils.utils.helper_funs</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
+
 
 <div class="viewcode-block" id="BracketError">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.rootfinder.BracketError">[docs]</a>
@@ -82,17 +89,21 @@
 <span class="sd">    subclass ValueError so that I can add extra debugging</span>
 <span class="sd">    information as the new member variable extra_info</span>
 <span class="sd">    """</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="o">*</span><span class="n">args</span><span class="p">,</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span>  <span class="c1">#call the base class constructor</span>
-        <span class="k">if</span> <span class="s1">'extra_info'</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">extra_info</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s1">'extra_info'</span><span class="p">]</span></div>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>  <span class="c1"># call the base class constructor</span>
+        <span class="k">if</span> <span class="s2">"extra_info"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">extra_info</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"extra_info"</span><span class="p">]</span></div>
+
 
 
 <div class="viewcode-block" id="find_interval">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.rootfinder.find_interval">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_interval</span><span class="p">(</span><span class="n">the_func</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_interval</span><span class="p">(</span>
+    <span class="n">the_func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    starting from a 2% difference, move out from a </span>
+<span class="sd">    starting from a 2% difference, move out from a</span>
 <span class="sd">    point until the_func changes sign</span>
 
 <span class="sd">    Parameters</span>
@@ -100,7 +111,7 @@
 
 <span class="sd">    the_func : function</span>
 <span class="sd">               function that returns zero when on root</span>
-<span class="sd">    </span>
+
 <span class="sd">    x : float</span>
 <span class="sd">        argument to the_func</span>
 
@@ -111,24 +122,26 @@
 <span class="sd">    -------</span>
 
 <span class="sd">    brackets : [left,right]</span>
-<span class="sd">               left,right  brackets for root </span>
+<span class="sd">               left,right  brackets for root</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mf">0.</span><span class="p">:</span>
-        <span class="n">dx</span> <span class="o">=</span> <span class="mf">1.</span> <span class="o">/</span> <span class="mf">50.</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">50.0</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">dx</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="mf">50.</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="mf">50.0</span>
 
     <span class="n">maxiter</span> <span class="o">=</span> <span class="mi">40</span>
     <span class="n">twosqrt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
+    <span class="c1"># set before the loop so they are defined for the error report below</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">b</span> <span class="o">=</span> <span class="n">fa</span> <span class="o">=</span> <span class="n">fb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
     <span class="n">failed</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">maxiter</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">maxiter</span><span class="p">):</span>
         <span class="n">dx</span> <span class="o">=</span> <span class="n">dx</span> <span class="o">*</span> <span class="n">twosqrt</span>
         <span class="n">a</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">dx</span>
         <span class="n">fa</span> <span class="o">=</span> <span class="n">the_func</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">dx</span>
         <span class="n">fb</span> <span class="o">=</span> <span class="n">the_func</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
-        <span class="k">if</span> <span class="p">(</span><span class="n">fa</span> <span class="o">*</span> <span class="n">fb</span> <span class="o">&lt;</span> <span class="mf">0.</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">fa</span> <span class="o">*</span> <span class="n">fb</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
             <span class="n">failed</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="k">break</span>
     <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
@@ -136,17 +149,27 @@
         <span class="c1"># load the debugging information into the BracketError exception as a</span>
         <span class="c1"># namedtuple</span>
         <span class="c1">#</span>
-        <span class="n">extra_info</span> <span class="o">=</span> <span class="n">make_tuple</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">,</span><span class="n">fa</span><span class="o">=</span><span class="n">fa</span><span class="p">,</span><span class="n">fb</span><span class="o">=</span><span class="n">fb</span><span class="p">,</span><span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span><span class="n">dx</span><span class="o">=</span><span class="n">dx</span><span class="p">,</span><span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">))</span>
-        <span class="k">raise</span> <span class="n">BracketError</span><span class="p">(</span><span class="s2">"Couldn't find a suitable range. Providing extra_info"</span><span class="p">,</span><span class="n">extra_info</span><span class="o">=</span><span class="n">extra_info</span><span class="p">)</span>
+        <span class="n">extra_info</span> <span class="o">=</span> <span class="n">make_tuple</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"fa"</span><span class="p">:</span> <span class="n">fa</span><span class="p">,</span> <span class="s2">"fb"</span><span class="p">:</span> <span class="n">fb</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"dx"</span><span class="p">:</span> <span class="n">dx</span><span class="p">,</span> <span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">}</span>
+        <span class="p">)</span>
+        <span class="k">raise</span> <span class="n">BracketError</span><span class="p">(</span>
+            <span class="s2">"Couldn't find a suitable range. Providing extra_info"</span><span class="p">,</span>
+            <span class="n">extra_info</span><span class="o">=</span><span class="n">extra_info</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="fzero">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.rootfinder.fzero">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fzero</span><span class="p">(</span><span class="n">the_func</span><span class="p">,</span> <span class="n">root_bracket</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">parms</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fzero</span><span class="p">(</span>
+    <span class="n">the_func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+    <span class="n">root_bracket</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+    <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">parms</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    simple wrapper for optimize.zeros.brenth</span>
+<span class="sd">    simple wrapper for optimize.brenth</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -161,35 +184,34 @@
 <span class="sd">            additional arguments for the_func</span>
 
 <span class="sd">    **params: dict</span>
-<span class="sd">              additional parameters for optimize.zeros.brenth</span>
+<span class="sd">              additional parameters for optimize.brenth</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 
 <span class="sd">    x value that produces the_func=0</span>
 <span class="sd">    """</span>
-    <span class="n">answer</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">zeros</span><span class="o">.</span><span class="n">brenth</span><span class="p">(</span><span class="n">the_func</span><span class="p">,</span>
-                                   <span class="n">root_bracket</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                                   <span class="n">root_bracket</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                                   <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span>
-                                   <span class="o">**</span><span class="n">parms</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">answer</span></div>
+    <span class="n">answer</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">brenth</span><span class="p">(</span>
+        <span class="n">the_func</span><span class="p">,</span> <span class="n">root_bracket</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">root_bracket</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">parms</span>
+    <span class="p">)</span>
+    <span class="c1"># brenth returns a tuple only with full_output=True</span>
+    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="test_rootfinder">
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.thermo.rootfinder.test_rootfinder">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">test_rootfinder</span><span class="p">():</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_rootfinder</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    run unit tests for rootfinder</span>
 <span class="sd">    """</span>
-    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">])</span> <span class="o">*</span> <span class="mf">180.</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>  <span class="c1">#expecting 720 degrees</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">720.</span><span class="p">)</span>
-    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">xtol</span><span class="o">=</span><span class="mf">1.e-300</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span> <span class="o">*</span> <span class="mf">180.</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">1080.</span><span class="p">)</span>
+    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">])</span> <span class="o">*</span> <span class="mf">180.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>  <span class="c1"># expecting 720 degrees</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">720.0</span><span class="p">)</span>
+    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">xtol</span><span class="o">=</span><span class="mf">1.0e-300</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span> <span class="o">*</span> <span class="mf">180.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">1080.0</span><span class="p">)</span>
     <span class="n">brackets</span> <span class="o">=</span> <span class="n">find_interval</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
-    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="n">brackets</span><span class="p">,</span> <span class="n">xtol</span><span class="o">=</span><span class="mf">1.e-300</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span> <span class="o">*</span> <span class="mf">180.</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">1440.</span><span class="p">)</span></div>
+    <span class="n">the_zero</span> <span class="o">=</span> <span class="n">fzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">,</span> <span class="n">brackets</span><span class="p">,</span> <span class="n">xtol</span><span class="o">=</span><span class="mf">1.0e-300</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span> <span class="o">*</span> <span class="mf">180.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_almost_equal</span><span class="p">(</span><span class="n">the_zero</span><span class="p">,</span> <span class="mf">1440.0</span><span class="p">)</span></div>
 
 
 
