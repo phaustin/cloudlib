@@ -94,12 +94,12 @@ def makeSkewDry(ax, skew=30):
     # Crop image to a more usable size
     #
     TempTickLabels = range(-15, 40, 5)
-    TempTickCoords = TempTickLabels
+    TempTickCoords = np.arange(-15.0, 40.0, 5.0)
     skewTickCoords = convertTempToSkew(TempTickCoords, 1.0e3, skew)
     ax.set_xticks(skewTickCoords)
     ax.set_xticklabels(TempTickLabels)
 
-    skewLimits = convertTempToSkew([-15, 35], 1.0e3, skew)
+    skewLimits = convertTempToSkew(np.array([-15.0, 35.0]), 1.0e3, skew)
 
     ax.axis([skewLimits[0], skewLimits[1], 300, 1.0e3])
     #

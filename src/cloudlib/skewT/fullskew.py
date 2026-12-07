@@ -222,7 +222,7 @@ def makeSkewWet(ax, corners=None, skew=30, label_fun=None):
     # ax.set_ybound((200, 1000))
     TempTickLabels = range(-5, 40, 5)
 
-    TempTickCoords = TempTickLabels
+    TempTickCoords = np.arange(-5.0, 40.0, 5.0)
     skewTickCoords = convertTempToSkew(TempTickCoords, 1.0e3, skew)
 
     # skewLimits = convertTempToSkew([-15, 35], 1.e3, skew)

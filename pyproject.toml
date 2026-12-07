@@ -84,4 +84,15 @@ cloudlib = { path = ".", editable = true }
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+# type checking: pyright (run "pyright" from the repo root)
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.10"   # match requires-python, so newer syntax is flagged
+venvPath = ".pixi/envs"
+venv = "default"
+# Elementwise functions have a float->float overload followed by a
+# (float or array)->array overload; the overlap is deliberate (the first
+# match wins, as in numpy's own stubs), so don't report it.
+reportOverlappingOverload = false
+
 

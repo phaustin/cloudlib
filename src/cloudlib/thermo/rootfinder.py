@@ -2,9 +2,14 @@
 Two convenience functions for rootfinding
 """
 
+from collections.abc import Callable, Sequence
+from typing import Any, cast
+
 import numpy as np
 from gen_utils.utils.helper_funs import make_tuple
 from scipy import optimize
+
+from .._typing import FloatArray
 
 
 class BracketError(ValueError):
@@ -13,13 +18,15 @@ class BracketError(ValueError):
     information as the new member variable extra_info
     """
 
-    def __init__(self, *args, **kwargs):
-        super()  # call the base class constructor
+    def __init__(self, *args: object, **kwargs: Any) -> None:
+        super().__init__(*args)  # call the base class constructor
         if "extra_info" in kwargs:
             self.extra_info = kwargs["extra_info"]
 
 
-def find_interval(the_func, x, *args):
+def find_interval(
+    the_func: Callable[..., float], x: float, *args: Any
+) -> tuple[float, float]:
     """
     starting from a 2% difference, move out from a
     point until the_func changes sign
@@ -50,8 +57,10 @@ def find_interval(the_func, x, *args):
     maxiter = 40
     twosqrt = np.sqrt(2)
 
+    # set before the loop so they are defined for the error report below
+    a = b = fa = fb = np.nan
     failed = True
-    for i in range(maxiter):
+    for _i in range(maxiter):
         dx = dx * twosqrt
         a = x - dx
         fa = the_func(a, *args)
@@ -75,9 +84,14 @@ def find_interval(the_func, x, *args):
     return (a, b)
 
 
-def fzero(the_func, root_bracket, *args, **parms):
+def fzero(
+    the_func: Callable[..., float],
+    root_bracket: Sequence[float] | FloatArray,
+    *args: Any,
+    **parms: Any,
+) -> float:
     """
-    simple wrapper for optimize.zeros.brenth
+    simple wrapper for optimize.brenth
 
     Parameters
     ----------
@@ -92,20 +106,21 @@ def fzero(the_func, root_bracket, *args, **parms):
             additional arguments for the_func
 
     **params: dict
-              additional parameters for optimize.zeros.brenth
+              additional parameters for optimize.brenth
 
     Returns
     -------
 
     x value that produces the_func=0
     """
-    answer = optimize.zeros.brenth(
+    answer = optimize.brenth(
         the_func, root_bracket[0], root_bracket[1], args=args, **parms
     )
-    return answer
+    # brenth returns a tuple only with full_output=True
+    return cast(float, answer)
 
 
-def test_rootfinder():
+def test_rootfinder() -> None:
     """
     run unit tests for rootfinder
     """

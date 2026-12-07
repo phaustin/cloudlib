@@ -5,16 +5,23 @@ thetae, etc.
 
 import doctest
 from collections.abc import Iterable
+from typing import overload
 
 import numpy as np
 import numpy.testing as ntest
+import numpy.typing as npt
 
+from .._typing import FloatArray, FloatOrArray
 from . import rootfinder as rf
 from .constants import constants as c
 from .rootfinder import BracketError
 
 
-def find_lv(temp):
+@overload
+def find_lv(temp: float) -> float: ...
+@overload
+def find_lv(temp: FloatOrArray) -> FloatArray: ...
+def find_lv(temp: FloatOrArray) -> FloatOrArray:
     """
     Calculates the temperature dependent
     enthalpy of evaporation
@@ -47,7 +54,11 @@ def find_lv(temp):
     return lv
 
 
-def find_esat(temp):
+@overload
+def find_esat(temp: float) -> float: ...
+@overload
+def find_esat(temp: npt.ArrayLike) -> FloatArray: ...
+def find_esat(temp: npt.ArrayLike) -> FloatOrArray:
     """
     Calculates the saturation water vapor pressure over a flat
     surface of water at temperature 'temp'.
@@ -90,7 +101,7 @@ def find_esat(temp):
     return esatOut
 
 
-def find_resid_rsat(Tguess, rsat, press):
+def find_resid_rsat(Tguess: float, rsat: float, press: float) -> float:
     """
 
     Calculate residual between target rsat and guess to
@@ -125,7 +136,11 @@ def find_resid_rsat(Tguess, rsat, press):
     return residual
 
 
-def find_rsat(temp, press):
+@overload
+def find_rsat(temp: float, press: float) -> float: ...
+@overload
+def find_rsat(temp: FloatOrArray, press: FloatOrArray) -> FloatArray: ...
+def find_rsat(temp: FloatOrArray, press: FloatOrArray) -> FloatOrArray:
     """
 
     calculate the saturation mixing ratio (kg/kg) at (temp,press)
@@ -150,7 +165,7 @@ def find_rsat(temp, press):
     return rsat
 
 
-def tinvert_rsat(Tstart, rsat, press):
+def tinvert_rsat(Tstart: float, rsat: float, press: float) -> float:
     """
     rootfind the temp that produces rsat at press.
 
@@ -176,7 +191,15 @@ def tinvert_rsat(Tstart, rsat, press):
     return temp
 
 
-def find_theta(temp, press, rv=0):
+@overload
+def find_theta(temp: float, press: float, rv: float = 0.0) -> float: ...
+@overload
+def find_theta(
+    temp: FloatOrArray, press: FloatOrArray, rv: FloatOrArray = 0.0
+) -> FloatArray: ...
+def find_theta(
+    temp: FloatOrArray, press: FloatOrArray, rv: FloatOrArray = 0.0
+) -> FloatOrArray:
     """
     Computes potential temperature.
     Allows for either temp,p or T,p,rv as inputs.
@@ -228,7 +251,15 @@ def find_theta(temp, press, rv=0):
     return thetaOut
 
 
-def make_dry_adiabat(theta, press, rv=0):
+@overload
+def make_dry_adiabat(theta: float, press: float, rv: float = 0.0) -> float: ...
+@overload
+def make_dry_adiabat(
+    theta: FloatOrArray, press: FloatOrArray, rv: FloatOrArray = 0.0
+) -> FloatArray: ...
+def make_dry_adiabat(
+    theta: FloatOrArray, press: FloatOrArray, rv: FloatOrArray = 0.0
+) -> FloatOrArray:
     """
     make_dry_adiabat(theta, press)
 
@@ -257,7 +288,15 @@ def make_dry_adiabat(theta, press, rv=0):
     return tempOut
 
 
-def convertTempToSkew(Temp, press, skew):
+@overload
+def convertTempToSkew(Temp: float, press: float, skew: float) -> float: ...
+@overload
+def convertTempToSkew(
+    Temp: FloatOrArray, press: FloatOrArray, skew: float
+) -> FloatArray: ...
+def convertTempToSkew(
+    Temp: FloatOrArray, press: FloatOrArray, skew: float
+) -> FloatOrArray:
     """
     convertTempToSkew(Temp, press, skew)
 
@@ -288,7 +327,15 @@ def convertTempToSkew(Temp, press, skew):
     return tempOut
 
 
-def convertSkewToTemp(xcoord, press, skew):
+@overload
+def convertSkewToTemp(xcoord: float, press: float, skew: float) -> float: ...
+@overload
+def convertSkewToTemp(
+    xcoord: FloatOrArray, press: FloatOrArray, skew: float
+) -> FloatArray: ...
+def convertSkewToTemp(
+    xcoord: FloatOrArray, press: FloatOrArray, skew: float
+) -> FloatOrArray:
     """
     convertSkewToTemp(xcoord, press, skew)
 
@@ -319,7 +366,7 @@ def convertSkewToTemp(xcoord, press, skew):
     return Temp
 
 
-def find_thetaes(Temp, press):
+def find_thetaes(Temp: float, press: float) -> float:
     """
     Calculates the true equivalent potential temperature of an air
     parcel assuming saturation
@@ -366,7 +413,15 @@ def find_thetaes(Temp, press):
     return thetaep
 
 
-def find_Tv(temp, rvap, rl=0.0):
+@overload
+def find_Tv(temp: float, rvap: float, rl: float = 0.0) -> float: ...
+@overload
+def find_Tv(
+    temp: FloatOrArray, rvap: FloatOrArray, rl: FloatOrArray = 0.0
+) -> FloatArray: ...
+def find_Tv(
+    temp: FloatOrArray, rvap: FloatOrArray, rl: FloatOrArray = 0.0
+) -> FloatOrArray:
     """
     Calculate the density (virtual) temperature
 
@@ -404,7 +459,7 @@ def find_Tv(temp, rvap, rl=0.0):
     return temp * (1 + c.eps * rvap - rl)
 
 
-def find_thetaet(Td, rt, T, p):
+def find_thetaet(Td: float, rt: float, T: float, p: float) -> float:
     """
     Calculates the true equivalent potential temperature of a
     parcel from its entropy
@@ -479,7 +534,7 @@ def find_thetaet(Td, rt, T, p):
     return thetaet
 
 
-def find_thetaep(Td, T, p):
+def find_thetaep(Td: float, T: float, p: float) -> float:
     """
     Calculates the pseudo equivalent potential temperature of a
     parcel using Bolton's formula
@@ -558,7 +613,7 @@ def find_thetaep(Td, T, p):
     return thetaepOut
 
 
-def find_lcl(Td, T, p):
+def find_lcl(Td: float, T: float, p: float) -> tuple[float, float]:
     """
     find_lcl(Td, T, p)
 
@@ -624,7 +679,7 @@ def find_lcl(Td, T, p):
     return Tlcl, plcl
 
 
-def find_rvrl(Temp, rT, press):
+def find_rvrl(Temp: float, rT: float, press: float) -> tuple[float, float]:
     """
     Computes the vapour and liquid water mixing ratios.
 
@@ -671,7 +726,7 @@ def find_rvrl(Temp, rT, press):
     return rv, rl
 
 
-def find_Tmoist(thetaE0, press, use_theta=False):
+def find_Tmoist(thetaE0: float, press: float, use_theta: bool = False) -> float:
     """
     Calculates the temperatures along a moist adiabat.
 
@@ -680,13 +735,16 @@ def find_Tmoist(thetaE0, press, use_theta=False):
 
     thetaE0 : float
         Initial equivalent potential temperature (K).
-    press : float or array_like
+    press : float
         Pressure (Pa).
+    use_theta : bool, optional
+        Below 150 hPa, follow the dry adiabat theta = thetaE0 instead.
 
     Returns
     -------
-    Temp : float or array_like
-        Temperature (K) of thetaE0 adiabat at 'press'.
+    Temp : float
+        Temperature (K) of thetaE0 adiabat at 'press', or nan if no
+        bracket for the root was found.
 
     Examples
     --------
@@ -709,7 +767,7 @@ def find_Tmoist(thetaE0, press, use_theta=False):
     return Temp
 
 
-def thetaes_diff(Tguess, thetaE0, press):
+def thetaes_diff(Tguess: float, thetaE0: float, press: float) -> float:
     """
     use true thetae (thetaes) for rootfinder
 
@@ -737,7 +795,7 @@ def thetaes_diff(Tguess, thetaE0, press):
     return the_diff
 
 
-def theta_diff(Tguess, theta0, press):
+def theta_diff(Tguess: float, theta0: float, press: float) -> float:
     """
     use  theta for rootfinder
 
@@ -763,7 +821,7 @@ def theta_diff(Tguess, theta0, press):
     return the_diff
 
 
-def thetaep_diff(Tguess, thetaE0, press):
+def thetaep_diff(Tguess: float, thetaE0: float, press: float) -> float:
     """
     use pseudo thetae (thetaep) for rootfinder
 
@@ -791,7 +849,9 @@ def thetaep_diff(Tguess, thetaE0, press):
     return the_diff
 
 
-def tinvert_thetae(thetaeVal, rT, press):
+def tinvert_thetae(
+    thetaeVal: float, rT: float, press: float
+) -> tuple[float, float, float]:
     """
     temp,rv,rl=tinvert_thetae(thetaeVal, rT, press)
 
@@ -840,7 +900,9 @@ def tinvert_thetae(thetaeVal, rT, press):
     return theTemp, rv, rl
 
 
-def find_resid_thetae(Tguess, thetaeVal, rT, press):
+def find_resid_thetae(
+    Tguess: float, thetaeVal: float, rT: float, press: float
+) -> float:
     """
     Calculate residual between target thetaeVal and guess to
     rootfind temperature for constant thetae
@@ -876,7 +938,11 @@ def find_resid_thetae(Tguess, thetaeVal, rT, press):
     return thetaeVal - find_thetaet(tdGuess, rT, Tguess, press)
 
 
-def find_buoy(adia_Tv, env_Tv):
+@overload
+def find_buoy(adia_Tv: float, env_Tv: float) -> float: ...
+@overload
+def find_buoy(adia_Tv: FloatOrArray, env_Tv: FloatOrArray) -> FloatArray: ...
+def find_buoy(adia_Tv: FloatOrArray, env_Tv: FloatOrArray) -> FloatOrArray:
     """
     Calculates the buoyancy given an parcel and environment virtural temp
 
@@ -910,7 +976,7 @@ def find_buoy(adia_Tv, env_Tv):
     return buoy
 
 
-def find_thetal(press, temp, rt):
+def find_thetal(press: float, temp: float, rt: float) -> float:
     """
     Calculates the true equivalent potential temperature of an air
     parcel assuming saturation
@@ -953,7 +1019,11 @@ def find_thetal(press, temp, rt):
     return thetal
 
 
-def find_Td(rv, press):
+@overload
+def find_Td(rv: float, press: float) -> float: ...
+@overload
+def find_Td(rv: FloatOrArray, press: FloatOrArray) -> FloatArray: ...
+def find_Td(rv: FloatOrArray, press: FloatOrArray) -> FloatOrArray:
     """
     Calculates the due point temperature of an air parcel.
 
@@ -990,7 +1060,7 @@ def find_Td(rv, press):
     return Td
 
 
-def test_therm():
+def test_therm() -> None:
     """
     execute unit tests for thermfn
     """

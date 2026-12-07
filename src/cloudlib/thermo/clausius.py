@@ -3,13 +3,21 @@ Clausius-Clapeyron equation and its integral for saturation vapor
 pressure over liquid water.
 """
 
-import numpy as np
+from typing import overload
 
+import numpy as np
+import numpy.typing as npt
+
+from .._typing import FloatArray, FloatOrArray
 from .constants import constants as c
 from .thermfn import find_lv
 
 
-def dedT(T):
+@overload
+def dedT(T: float) -> float: ...
+@overload
+def dedT(T: FloatOrArray) -> FloatArray: ...
+def dedT(T: FloatOrArray) -> FloatOrArray:
     """
     Clausius-Clapeyron equation:
 
@@ -43,7 +51,11 @@ def dedT(T):
     return deriv
 
 
-def esat(T):
+@overload
+def esat(T: float) -> float: ...
+@overload
+def esat(T: npt.ArrayLike) -> FloatArray: ...
+def esat(T: npt.ArrayLike) -> FloatOrArray:
     """
     Saturation vapor pressure from the integrated Clausius-Clapeyron
     equation with Lv(T) = lv0 + (cpv - cl)(T - Tc):
@@ -74,7 +86,11 @@ def esat(T):
     return c.e0 * np.exp(log_ratio)
 
 
-def ws(T, p, eps=c.eps):
+@overload
+def ws(T: float, p: float, eps: float = c.eps) -> float: ...
+@overload
+def ws(T: FloatOrArray, p: FloatOrArray, eps: float = c.eps) -> FloatArray: ...
+def ws(T: FloatOrArray, p: FloatOrArray, eps: float = c.eps) -> FloatOrArray:
     """
     Saturation mixing ratio:
 
@@ -102,7 +118,25 @@ def ws(T, p, eps=c.eps):
     return eps * esat(T) / p
 
 
-def dws_dt(T, p, dTdt, dpdt, eps=c.eps):
+@overload
+def dws_dt(
+    T: float, p: float, dTdt: float, dpdt: float, eps: float = c.eps
+) -> float: ...
+@overload
+def dws_dt(
+    T: FloatOrArray,
+    p: FloatOrArray,
+    dTdt: FloatOrArray,
+    dpdt: FloatOrArray,
+    eps: float = c.eps,
+) -> FloatArray: ...
+def dws_dt(
+    T: FloatOrArray,
+    p: FloatOrArray,
+    dTdt: FloatOrArray,
+    dpdt: FloatOrArray,
+    eps: float = c.eps,
+) -> FloatOrArray:
     """
     Time rate of change of the saturation mixing ratio:
 
