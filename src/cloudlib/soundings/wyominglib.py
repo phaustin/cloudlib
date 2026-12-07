@@ -9,8 +9,10 @@ import re
 import shutil
 import time
 from collections import OrderedDict
+from collections.abc import Mapping
 from datetime import timezone as tz
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -50,8 +52,13 @@ re_text = r"""
 #
 header_re = re.compile(re_text, re.DOTALL | re.VERBOSE)
 
+# station attributes: units, site_id, latitude, longitude, elevation, header
+Attrs = dict[str, str | float]
 
-def parse_header(header_text):
+
+def parse_header(
+    header_text: str,
+) -> tuple[datetime.datetime, str, float, float, float]:
     """
     Read a header returned by make_frames and
     return station information
@@ -68,7 +75,7 @@ def parse_header(header_text):
     theDate : datetime
               date of sounding
 
-    the_id  : int
+    the_id  : str
               5 digit souding id
 
     lat     : float
@@ -82,10 +89,8 @@ def parse_header(header_text):
     """
     header_text = header_text.strip()
     the_match = header_re.match(header_text)
-    try:
-        the_id, string_time, lat, lon, elev = the_match.groups()
-    except AttributeError:
-        print("parse failure with: \n", header_text)
+    if the_match is None:
+        raise RuntimeError(f"parse failure with: \n{header_text}")
     the_id, string_time, lat, lon, elev = the_match.groups()
     elev = elev.split("\n")[0]  # some soundings follow elev with Shoalwater, not Lifted
     lat = float(lat)
@@ -102,7 +107,7 @@ def parse_header(header_text):
     return theDate, the_id, lat, lon, elev
 
 
-def parse_data(data_text):
+def parse_data(data_text: str) -> tuple[pd.DataFrame, list[str]]:
     """
     Read a single sounding into a dataframe
 
@@ -181,7 +186,9 @@ def parse_data(data_text):
     return df_out, unit_names
 
 
-def make_frames(html_doc):
+def make_frames(
+    html_doc: str,
+) -> tuple[Attrs, OrderedDict[datetime.datetime, pd.DataFrame]]:
     """
     turn an html page retrieved from the wyoming site into a dataframe
 
@@ -209,14 +216,19 @@ def make_frames(html_doc):
     for item in soup.find_all("pre"):
         keep.append(item.text)
 
-    sounding_dict = OrderedDict()
+    sounding_dict: OrderedDict[datetime.datetime, pd.DataFrame] = OrderedDict()
+    # station values, taken from the last sounding on the page
+    units: list[str] = []
+    the_id, lat, lon, elev = "", np.nan, np.nan, np.nan
     evens = np.arange(0, len(keep), 2)
     for count in evens:
         df, units = parse_data(keep[count])
         theDate, the_id, lat, lon, elev = parse_header(keep[count + 1])
         sounding_dict[theDate] = df
+    if not sounding_dict:
+        raise RuntimeError("no soundings found in page")
 
-    attr_dict = {
+    attr_dict: Attrs = {
         "units": ";".join(units),
         "site_id": the_id,
         "latitude": lat,
@@ -240,30 +252,29 @@ REQUEST_PAUSE = 1.0  # seconds between requests -- the site rate limits
 RETRY_WAITS = (5, 10, 20, 40, 60, 120)  # backoff after a 503 "Too Busy"
 
 
-def get_with_retry(url):
+def get_with_retry(url: str) -> requests.Response:
     """
     GET url, pausing between requests and backing off when the
     Wyoming server answers 503 Too Busy or drops the connection.
     The server closes the connection after each reply, so no Session is used.
     """
     time.sleep(REQUEST_PAUSE)
-    for wait in RETRY_WAITS + (None,):
+    for wait in RETRY_WAITS:
         try:
             response = requests.get(url, timeout=120)
             if response.status_code != 503:
                 return response
             problem = "server busy (503)"
         except (requests.ConnectionError, requests.Timeout) as err:
-            if wait is None:
-                raise
             problem = f"connection problem ({type(err).__name__})"
-        if wait is None:
-            return response
         print(f"wyoming {problem}, retrying in {wait} s")
         time.sleep(wait)
+    # last try: return whatever the server answers (even a 503),
+    # or let a connection error propagate
+    return requests.get(url, timeout=120)
 
 
-def sounding_times(input_dict):
+def sounding_times(input_dict: Mapping[str, Any]) -> list[datetime.datetime]:
     """
     Turn the year/month/start/stop fields of input_dict into a list of
     utc datetimes to request.  start and stop are 'DDHH' strings
@@ -273,7 +284,7 @@ def sounding_times(input_dict):
     year = int(input_dict["year"])
     month = int(input_dict["month"])
 
-    def to_time(ddhh):
+    def to_time(ddhh: str) -> datetime.datetime:
         return datetime.datetime(
             year, month, int(ddhh[:2]), int(ddhh[2:4]), tzinfo=tz.utc
         )
@@ -290,7 +301,9 @@ def sounding_times(input_dict):
     return times
 
 
-def make_frame(html_doc, the_time):
+def make_frame(
+    html_doc: str, the_time: datetime.datetime
+) -> tuple[Attrs, pd.DataFrame]:
     """
     turn a single-sounding page from the wyoming wsgi site into a dataframe
 
@@ -328,12 +341,15 @@ def make_frame(html_doc, the_time):
         cells = [td.text.strip() for td in row.find_all("td")]
         if len(cells) >= 3:
             indices[cells[0]] = cells[2]
-    h1 = soup.find("h1").text
-    site_id = re.search(r"Station\s+(\S+)", h1).group(1)
+    h1 = soup.find("h1")
+    station = re.search(r"Station\s+(\S+)", h1.text) if h1 else None
+    if station is None:
+        raise RuntimeError(f"no station id found in the page for {the_time}")
+    site_id = station.group(1)
     h3 = soup.find("h3")
     name = " ".join(h3.text.split()) if h3 else ""
     header = f"{site_id} {name} Observations at {the_time:%HZ %d %b %Y}"
-    attr_dict = {
+    attr_dict: Attrs = {
         "units": ";".join(units),
         "site_id": site_id,
         "latitude": float(indices["SLAT"]),
@@ -344,7 +360,7 @@ def make_frame(html_doc, the_time):
     return attr_dict, df
 
 
-def write_soundings(input_dict, outputdir):
+def write_soundings(input_dict: Mapping[str, Any], outputdir: str | Path) -> None:
     """
     function to download soundings from the Wyoming upper air site
     (https://weather.uwyo.edu/wsgi/sounding) and write them, plus
@@ -372,8 +388,8 @@ def write_soundings(input_dict, outputdir):
     """
 
     print(f"{input_dict=}")
-    sounding_dict = OrderedDict()
-    attr_dict = None
+    sounding_dict: OrderedDict[datetime.datetime, pd.DataFrame] = OrderedDict()
+    attr_dict: Attrs | None = None
     for the_time in sounding_times(input_dict):
         url = WYOMING_URL.format(
             time=the_time.strftime("%Y-%m-%d %H:%M:%S"), station=input_dict["station"]
@@ -414,7 +430,7 @@ def write_soundings(input_dict, outputdir):
     print(f"files written to {folder!s}")
 
 
-def read_soundings(soundingdir):
+def read_soundings(soundingdir: str | Path) -> dict[str, Any]:
     """
     read the soundings created by write_soundings
 
@@ -457,7 +473,7 @@ def read_soundings(soundingdir):
     return meta_dict
 
 
-def test_lib():
+def test_lib() -> None:
     values = {
         "region": "samer",
         "year": "2013",
