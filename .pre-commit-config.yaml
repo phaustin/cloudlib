@@ -5,3 +5,14 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+
+  # pyright from the pixi environment, so it checks against the same
+  # packages the code runs with; settings are in [tool.pyright]
+  - repo: local
+    hooks:
+      - id: pyright
+        name: pyright
+        entry: pixi run --manifest-path pyproject.toml pyright
+        language: system
+        types: [python]
+        pass_filenames: false
