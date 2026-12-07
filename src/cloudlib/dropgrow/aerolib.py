@@ -7,34 +7,36 @@ import numpy as np
 from ..thermo.constants import constants as c
 
 
-def lognormal(x,mu,sigma):
+def lognormal(x, mu, sigma):
     """
     Calculate lognormal distribution for variable x
 
     parameters
     ----------
-    x: vector (float)  
+    x: vector (float)
       aerosol masses (kg)  (for example)
-      
+
     mu: float
        log(mean mass)
-       
+
     sigma: float
        log(standard deviation)
-       
+
     returns
     -------
-    
+
     out: vector (float)
         lognormal pdf, normalized to 1 (units: 1/[x], where [x] are the units of x)
 
-    
+
     """
-    out=(1/(x*sigma*np.sqrt(2*np.pi)))*np.exp(-(np.log(x) - mu)**2./(2*sigma**2.))
+    out = (1 / (x * sigma * np.sqrt(2 * np.pi))) * np.exp(
+        -((np.log(x) - mu) ** 2.0) / (2 * sigma**2.0)
+    )
     return out
 
 
-def create_koehler(aero,parcel):
+def create_koehler(aero, parcel):
     """
     generate a koehler function for specific aerosol/parcel conditions
 
@@ -45,7 +47,7 @@ def create_koehler(aero,parcel):
       constants used for the aerosol terms in the Koehler equation
 
     parcel: namedtjuple
-          constants used for the thermodynmaic terms in the 
+          constants used for the thermodynmaic terms in the
           droplet growth/Koehler equations
 
     Returns
@@ -56,7 +58,8 @@ def create_koehler(aero,parcel):
 
 
     """
-    def find_S(r,m):
+
+    def find_S(r, m):
         """
         Parameters
         ----------
@@ -77,14 +80,16 @@ def create_koehler(aero,parcel):
         #     r = 1.e-9
         # use exact koehler equation
         #
-        a=(2.*aero.Sigma)/(c.Rv*parcel.Tinit*c.rhol)  #curvature term
-        ns = m*aero.vanHoff/aero.Ms
-        nw = 4/3.*np.pi*r**3.*c.rhol/aero.Mw
-        S = (nw/(ns + nw))*np.exp(a/r)
+        a = (2.0 * aero.Sigma) / (c.Rv * parcel.Tinit * c.rhol)  # curvature term
+        ns = m * aero.vanHoff / aero.Ms
+        nw = 4 / 3.0 * np.pi * r**3.0 * c.rhol / aero.Mw
+        S = (nw / (ns + nw)) * np.exp(a / r)
         return S
+
     return find_S
 
-def find_koehler_coeffs(aero,parcel):
+
+def find_koehler_coeffs(aero, parcel):
     """
 
     Returns the a, b coefficients for the approximate Koehler eqn
@@ -96,7 +101,7 @@ def find_koehler_coeffs(aero,parcel):
       constants used for the aerosol terms in the Koehler equation
 
     parcel: namedtjuple
-          constants used for the thermodynmaic terms in the 
+          constants used for the thermodynmaic terms in the
           droplet growth/Koehler equations
 
     Returns
@@ -111,6 +116,8 @@ def find_koehler_coeffs(aero,parcel):
 
 
     """
-    a=(2.*aero.Sigma)/(c.Rv*parcel.Tinit*c.rhol)  #curvature term
-    b=(aero.vanHoff*aero.Mw)/((4./3.)*np.pi*c.rhol*aero.Ms)  #solution term, no mass
-    return a,b
+    a = (2.0 * aero.Sigma) / (c.Rv * parcel.Tinit * c.rhol)  # curvature term
+    b = (aero.vanHoff * aero.Mw) / (
+        (4.0 / 3.0) * np.pi * c.rhol * aero.Ms
+    )  # solution term, no mass
+    return a, b

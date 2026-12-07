@@ -2,6 +2,7 @@
 Clausius-Clapeyron equation and its integral for saturation vapor
 pressure over liquid water.
 """
+
 import numpy as np
 
 from .constants import constants as c
@@ -25,7 +26,7 @@ def dedT(T):
     ----------
     T : float or array
         Temperature (K)
-  
+
 
     Returns
     -------
@@ -38,7 +39,7 @@ def dedT(T):
     207.2
     """
     es = esat(T)
-    deriv =find_lv(T) * es / (c.Rv * T**2)
+    deriv = find_lv(T) * es / (c.Rv * T**2)
     return deriv
 
 
@@ -67,8 +68,9 @@ def esat(T):
     """
     T = np.asarray(T, dtype=float)
     dc = c.cpv - c.cl
-    log_ratio = ((c.lv0 - dc * c.Tc) / c.Rv * (1.0 / c.Tc - 1.0 / T)
-                 + dc / c.Rv * np.log(T / c.Tc))
+    log_ratio = (c.lv0 - dc * c.Tc) / c.Rv * (
+        1.0 / c.Tc - 1.0 / T
+    ) + dc / c.Rv * np.log(T / c.Tc)
     return c.e0 * np.exp(log_ratio)
 
 

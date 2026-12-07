@@ -1,7 +1,8 @@
 """
-  module to read the wyoming upperair site and parse it into
-  dataframes  -- see newsoundings.ipynb for an example
+module to read the wyoming upperair site and parse it into
+dataframes  -- see newsoundings.ipynb for an example
 """
+
 import datetime
 import json
 import re
@@ -33,7 +34,7 @@ from ..thermo.thermfn import find_esat
 # Here's a regular expresion that does that:
 
 
-re_text=r"""
+re_text = r"""
            .*Station\snumber\:\s(.+?)\n
            \s+Observation\stime\:\s(.+?)\n
            \s+Station\slatitude\:\s(.+?)\n
@@ -47,7 +48,8 @@ re_text=r"""
 # VERBOSE says: ignore whitespace and comments within the regular expression
 #         to help make the expression more readable
 #
-header_re=re.compile(re_text,re.DOTALL|re.VERBOSE)
+header_re = re.compile(re_text, re.DOTALL | re.VERBOSE)
+
 
 def parse_header(header_text):
     """
@@ -65,7 +67,7 @@ def parse_header(header_text):
 
     theDate : datetime
               date of sounding
-                                  
+
     the_id  : int
               5 digit souding id
 
@@ -74,30 +76,31 @@ def parse_header(header_text):
 
     lon     : float
               longitude (degrees east)
-    
+
     elev    : float
               station elevation (meters)
     """
-    header_text=header_text.strip()
+    header_text = header_text.strip()
     the_match = header_re.match(header_text)
     try:
-        the_id,string_time,lat,lon,elev=the_match.groups()
+        the_id, string_time, lat, lon, elev = the_match.groups()
     except AttributeError:
-        print('parse failure with: \n',header_text)
-    the_id,string_time,lat,lon,elev=the_match.groups()
-    elev=elev.split('\n')[0]  #some soundings follow elev with Shoalwater, not Lifted
-    lat=float(lat)
-    lon=float(lon)
-    elev=float(elev)
-    day,hour = string_time.strip().split('/')
-    print('here is the day: ',day)
-    year=int(day[:2]) + 2000
-    month=int(day[2:4])
-    day=int(day[4:6])
-    minute=int(hour[2:])
-    hour=int(hour[:2])
-    theDate=datetime.datetime(year,month,day,hour,minute,0,0,tz.utc)
-    return theDate,the_id,lat,lon,elev
+        print("parse failure with: \n", header_text)
+    the_id, string_time, lat, lon, elev = the_match.groups()
+    elev = elev.split("\n")[0]  # some soundings follow elev with Shoalwater, not Lifted
+    lat = float(lat)
+    lon = float(lon)
+    elev = float(elev)
+    day, hour = string_time.strip().split("/")
+    print("here is the day: ", day)
+    year = int(day[:2]) + 2000
+    month = int(day[2:4])
+    day = int(day[4:6])
+    minute = int(hour[2:])
+    hour = int(hour[:2])
+    theDate = datetime.datetime(year, month, day, hour, minute, 0, 0, tz.utc)
+    return theDate, the_id, lat, lon, elev
+
 
 def parse_data(data_text):
     """
@@ -135,31 +138,37 @@ def parse_data(data_text):
           932.0    719   24.0   16.0     61  12.42    243      3  303.2  340.3  305.4
           925.0    785   23.4   15.4     61  12.03    225      3  303.2  339.2  305.4
     """
-    all_lines=data_text.strip().split('\n')
-    count=0
-    theLine=all_lines[count]
+    all_lines = data_text.strip().split("\n")
+    count = 0
+    theLine = all_lines[count]
     try:
-        while theLine.find('PRES   HGHT   TEMP   DWPT') < 0:
+        while theLine.find("PRES   HGHT   TEMP   DWPT") < 0:
             count += 1
             theLine = all_lines[count]
-        header_names=all_lines[count].lower().split()
+        header_names = all_lines[count].lower().split()
     except IndexError:
         raise RuntimeError("no column header line found in sounding")
-    count += 1  #go to unit names
-    unit_names=all_lines[count].split()
-    count+=2  #skip a row of ------
-    data_list=[]
+    count += 1  # go to unit names
+    unit_names = all_lines[count].split()
+    count += 2  # skip a row of ------
+    data_list = []
     while True:
         try:
-            the_line=all_lines[count]
+            the_line = all_lines[count]
             dataFields = the_line.split()
             if len(dataFields) == 11:
                 try:
                     dataFields = [float(number) for number in dataFields]
-                    es = find_esat(dataFields[3] + 273.15)*0.01  #get vapor pressure from dewpoint in hPa
-                    dataFields[5] = (con.eps*es/(dataFields[0] - es))*1.e3   #g/kg
+                    es = (
+                        find_esat(dataFields[3] + 273.15) * 0.01
+                    )  # get vapor pressure from dewpoint in hPa
+                    dataFields[5] = (
+                        con.eps * es / (dataFields[0] - es)
+                    ) * 1.0e3  # g/kg
                 except ValueError:
-                    raise RuntimeError(f'trouble converting dataFields to float: {dataFields}')
+                    raise RuntimeError(
+                        f"trouble converting dataFields to float: {dataFields}"
+                    )
                 data_list.append(dataFields)
                 #
                 # get the next line
@@ -168,8 +177,9 @@ def parse_data(data_text):
             theLine = all_lines[count]
         except IndexError:
             break
-    df_out=pd.DataFrame.from_records(data_list,columns=header_names)
-    return df_out,unit_names
+    df_out = pd.DataFrame.from_records(data_list, columns=header_names)
+    return df_out, unit_names
+
 
 def make_frames(html_doc):
     """
@@ -188,39 +198,47 @@ def make_frames(html_doc):
 
     attr_dict : dict
                attr_dict dictionary with ['header', 'site_id','longitude','latitude', 'elevation', 'units']
-              
-    sound_dict : dict  
+
+    sound_dict : dict
                  sounding dictionary with sounding times as keys and sounding as dataframes
-    """  
-    soup=BeautifulSoup(html_doc,'html.parser')
-    keep=[]
-    header= (soup.find_all('h2'))[0].text
-    print('header is: ',header)
-    for item in soup.find_all('pre'):
+    """
+    soup = BeautifulSoup(html_doc, "html.parser")
+    keep = []
+    header = (soup.find_all("h2"))[0].text
+    print("header is: ", header)
+    for item in soup.find_all("pre"):
         keep.append(item.text)
 
-    sounding_dict=OrderedDict()
-    evens=np.arange(0,len(keep),2)
+    sounding_dict = OrderedDict()
+    evens = np.arange(0, len(keep), 2)
     for count in evens:
-        df,units=parse_data(keep[count])
-        theDate,the_id,lat,lon,elev=parse_header(keep[count+1])    
-        sounding_dict[theDate]=df
-        
-    attr_dict={'units': ';'.join(units),'site_id': the_id,
-                   'latitude': lat,'longitude': lon,'elevation': elev,
-                   'header': header}
-    
-    return attr_dict,sounding_dict
-    
+        df, units = parse_data(keep[count])
+        theDate, the_id, lat, lon, elev = parse_header(keep[count + 1])
+        sounding_dict[theDate] = df
+
+    attr_dict = {
+        "units": ";".join(units),
+        "site_id": the_id,
+        "latitude": lat,
+        "longitude": lon,
+        "elevation": elev,
+        "header": header,
+    }
+
+    return attr_dict, sounding_dict
+
+
 #
 # the Wyoming site retired http://weather.uwyo.edu/cgi-bin/sounding in 2025;
 # the replacement returns one sounding per request (404 if none at that time)
 #
-WYOMING_URL = ("https://weather.uwyo.edu/wsgi/sounding?"
-               "datetime={time}&id={station}&type=TEXT:LIST")
+WYOMING_URL = (
+    "https://weather.uwyo.edu/wsgi/sounding?datetime={time}&id={station}&type=TEXT:LIST"
+)
 
-REQUEST_PAUSE = 1.0     # seconds between requests -- the site rate limits
-RETRY_WAITS = (5, 10, 20, 40, 60, 120)   # backoff after a 503 "Too Busy"
+REQUEST_PAUSE = 1.0  # seconds between requests -- the site rate limits
+RETRY_WAITS = (5, 10, 20, 40, 60, 120)  # backoff after a 503 "Too Busy"
+
 
 def get_with_retry(url):
     """
@@ -244,6 +262,7 @@ def get_with_retry(url):
         print(f"wyoming {problem}, retrying in {wait} s")
         time.sleep(wait)
 
+
 def sounding_times(input_dict):
     """
     Turn the year/month/start/stop fields of input_dict into a list of
@@ -251,20 +270,25 @@ def sounding_times(input_dict):
     (inclusive); hours defaults to the synoptic times (0, 12) and can
     be overridden with an optional 'hours' entry, e.g. hours=(0,6,12,18)
     """
-    year=int(input_dict['year'])
-    month=int(input_dict['month'])
+    year = int(input_dict["year"])
+    month = int(input_dict["month"])
+
     def to_time(ddhh):
-        return datetime.datetime(year,month,int(ddhh[:2]),int(ddhh[2:4]),tzinfo=tz.utc)
-    start=to_time(input_dict['start'])
-    stop=to_time(input_dict['stop'])
-    hours={int(h) for h in input_dict.get('hours',(0,12))}
-    times=[]
-    the_time=start.replace(hour=0)
+        return datetime.datetime(
+            year, month, int(ddhh[:2]), int(ddhh[2:4]), tzinfo=tz.utc
+        )
+
+    start = to_time(input_dict["start"])
+    stop = to_time(input_dict["stop"])
+    hours = {int(h) for h in input_dict.get("hours", (0, 12))}
+    times = []
+    the_time = start.replace(hour=0)
     while the_time <= stop:
         if the_time >= start and the_time.hour in hours:
             times.append(the_time)
         the_time += datetime.timedelta(hours=1)
     return times
+
 
 def make_frame(html_doc, the_time):
     """
@@ -289,32 +313,38 @@ def make_frame(html_doc, the_time):
         sounding with the same columns as the old cgi-bin pages
         (wind speed sped in m/s is converted to sknt in knots)
     """
-    soup=BeautifulSoup(html_doc,'html.parser')
-    pre=soup.find('pre')
+    soup = BeautifulSoup(html_doc, "html.parser")
+    pre = soup.find("pre")
     if pre is None:
         raise RuntimeError(f"no sounding table found for {the_time}")
-    df,units=parse_data(pre.text)
-    if 'sped' in df.columns:
-        idx=list(df.columns).index('sped')
-        df['sped']=np.round(df['sped']*3600./1852.)   # m/s -> knots
-        df=df.rename(columns={'sped':'sknt'})
-        units[idx]='knot'
-    indices={}
-    for row in soup.find_all('tr'):
-        cells=[td.text.strip() for td in row.find_all('td')]
+    df, units = parse_data(pre.text)
+    if "sped" in df.columns:
+        idx = list(df.columns).index("sped")
+        df["sped"] = np.round(df["sped"] * 3600.0 / 1852.0)  # m/s -> knots
+        df = df.rename(columns={"sped": "sknt"})
+        units[idx] = "knot"
+    indices = {}
+    for row in soup.find_all("tr"):
+        cells = [td.text.strip() for td in row.find_all("td")]
         if len(cells) >= 3:
-            indices[cells[0]]=cells[2]
-    h1=soup.find('h1').text
-    site_id=re.search(r'Station\s+(\S+)',h1).group(1)
-    h3=soup.find('h3')
-    name=' '.join(h3.text.split()) if h3 else ''
-    header=f"{site_id} {name} Observations at {the_time:%HZ %d %b %Y}"
-    attr_dict={'units': ';'.join(units),'site_id': site_id,
-                   'latitude': float(indices['SLAT']),'longitude': float(indices['SLON']),
-                   'elevation': float(indices['SELV']),'header': header}
-    return attr_dict,df
+            indices[cells[0]] = cells[2]
+    h1 = soup.find("h1").text
+    site_id = re.search(r"Station\s+(\S+)", h1).group(1)
+    h3 = soup.find("h3")
+    name = " ".join(h3.text.split()) if h3 else ""
+    header = f"{site_id} {name} Observations at {the_time:%HZ %d %b %Y}"
+    attr_dict = {
+        "units": ";".join(units),
+        "site_id": site_id,
+        "latitude": float(indices["SLAT"]),
+        "longitude": float(indices["SLON"]),
+        "elevation": float(indices["SELV"]),
+        "header": header,
+    }
+    return attr_dict, df
 
-def write_soundings(input_dict,outputdir):
+
+def write_soundings(input_dict, outputdir):
     """
     function to download soundings from the Wyoming upper air site
     (https://weather.uwyo.edu/wsgi/sounding) and write them, plus
@@ -337,50 +367,52 @@ def write_soundings(input_dict,outputdir):
 
     Returns
     -------
-     
+
     None: soundings and metadata.json file will be written as a side effect
     """
 
     print(f"{input_dict=}")
-    sounding_dict=OrderedDict()
-    attr_dict=None
+    sounding_dict = OrderedDict()
+    attr_dict = None
     for the_time in sounding_times(input_dict):
-        url=WYOMING_URL.format(time=the_time.strftime("%Y-%m-%d %H:%M:%S"),
-                               station=input_dict['station'])
+        url = WYOMING_URL.format(
+            time=the_time.strftime("%Y-%m-%d %H:%M:%S"), station=input_dict["station"]
+        )
         response = get_with_retry(url)
         if response.status_code == 404:
-            continue   # no sounding at this time
+            continue  # no sounding at this time
         response.raise_for_status()
         attrs, df = make_frame(response.text, the_time)
-        sounding_dict[the_time]=df
+        sounding_dict[the_time] = df
         if attr_dict is None:
             attr_dict = attrs
     if attr_dict is None:
         raise RuntimeError(f"no soundings found at {WYOMING_URL} for {input_dict}")
     print(f"downloaded {len(sounding_dict)} soundings")
-    attr_dict['history']="written by cloudlib.soundings.wyominglib.write_soundings"
-    #pdb.set_trace()
+    attr_dict["history"] = "written by cloudlib.soundings.wyominglib.write_soundings"
+    # pdb.set_trace()
     folder = Path(outputdir)
     if folder.exists():
         shutil.rmtree(folder)
 
     folder.mkdir()
-    
-    filelist=[]
-    for key,value in sounding_dict.items():
-        thetime=key.strftime("Y%Y_%b_%d_%HZ")
-        filename = f'{thetime}.csv'
-        filepath= str(folder / Path(filename))
-        time_tuple=key.utctimetuple()
-        filelist.append((filename,time_tuple))
+
+    filelist = []
+    for key, value in sounding_dict.items():
+        thetime = key.strftime("Y%Y_%b_%d_%HZ")
+        filename = f"{thetime}.csv"
+        filepath = str(folder / Path(filename))
+        time_tuple = key.utctimetuple()
+        filelist.append((filename, time_tuple))
         value.to_csv(filepath)
 
-    metafile = folder / Path('metadata.json')
-    metadict={'filelist': filelist,'attributes': attr_dict,'input_args': input_dict}
-    with open(metafile,'w') as outmeta:
-        json.dump(metadict,outmeta,indent=4)
-        
-    print(f'files written to {folder!s}')
+    metafile = folder / Path("metadata.json")
+    metadict = {"filelist": filelist, "attributes": attr_dict, "input_args": input_dict}
+    with open(metafile, "w") as outmeta:
+        json.dump(metadict, outmeta, indent=4)
+
+    print(f"files written to {folder!s}")
+
 
 def read_soundings(soundingdir):
     """
@@ -398,60 +430,74 @@ def read_soundings(soundingdir):
     meta_dict: dict
        dictionary with keys dict_keys(['filelist', 'attributes', 'input_args', 'file_dict', 'sounding_dict'])
     """
-    input_dir=Path(soundingdir)
-    json_file = input_dir / Path('metadata.json')
-    with open(json_file,'r') as infile:
+    input_dir = Path(soundingdir)
+    json_file = input_dir / Path("metadata.json")
+    with open(json_file, "r") as infile:
         meta_dict = json.load(infile)
-    file_dict={}
+    file_dict = {}
     #
     # turn the time.struct_time time tuples into a plain tuple
     # with (year, month, day, hour) and use that for
     # the flie_dict key
     #
-    for filename,timetup in meta_dict['filelist']:
-        tutc=datetime.datetime(*timetup[:6],tzinfo=pytz.utc)
-        key=(tutc.year,tutc.month,tutc.day,tutc.hour)
-        file_dict[key]=filename
+    for filename, timetup in meta_dict["filelist"]:
+        tutc = datetime.datetime(*timetup[:6], tzinfo=pytz.utc)
+        key = (tutc.year, tutc.month, tutc.day, tutc.hour)
+        file_dict[key] = filename
 
-    sounding_dict={}
-    for the_time,filename in file_dict.items():
-        full_path=input_dir / Path(filename)
-        sounding_dict[the_time]=pd.read_csv(str(full_path))
-    
-    meta_dict['file_dict']=file_dict
-    meta_dict['sounding_dict']=sounding_dict
-    #pdb.set_trace()
-    
+    sounding_dict = {}
+    for the_time, filename in file_dict.items():
+        full_path = input_dir / Path(filename)
+        sounding_dict[the_time] = pd.read_csv(str(full_path))
+
+    meta_dict["file_dict"] = file_dict
+    meta_dict["sounding_dict"] = sounding_dict
+    # pdb.set_trace()
+
     return meta_dict
 
+
 def test_lib():
-    values={'region': 'samer','year': '2013','month': '2','start': '0100','stop': '2800','station': '82965'}
-    write_soundings(values, 'soundingdir')
-    soundingdir = 'soundingdir'
+    values = {
+        "region": "samer",
+        "year": "2013",
+        "month": "2",
+        "start": "0100",
+        "stop": "2800",
+        "station": "82965",
+    }
+    write_soundings(values, "soundingdir")
+    soundingdir = "soundingdir"
     read_soundings(soundingdir)
-    
 
-
-
-
-
-    
 
 if __name__ == "__main__":
     #
     # some sample input dictionaries
     #
-    values={'region': 'samer','year': '2013','month': '2','start': '0100','stop': '2800','station': '82965'}
-    #values=dict(region='nz',year='2013',month='2',start='0100',stop='2800',station='93417')
-    #values=dict(region='naconf',year='2013',month='2',start='0100',stop='2800',station='71802')
-    #values=dict(region='ant',year='2013',month='07',start='0100',stop='2800',station='89009')
-    values={'region': 'naconf','year': '2017','month': '7','start': '0100','stop': '1800','station': '72451'}
-    
-    #naconf, samer, pac, nz, ant, np, europe,africa, seasia, mideast
+    values = {
+        "region": "samer",
+        "year": "2013",
+        "month": "2",
+        "start": "0100",
+        "stop": "2800",
+        "station": "82965",
+    }
+    # values=dict(region='nz',year='2013',month='2',start='0100',stop='2800',station='93417')
+    # values=dict(region='naconf',year='2013',month='2',start='0100',stop='2800',station='71802')
+    # values=dict(region='ant',year='2013',month='07',start='0100',stop='2800',station='89009')
+    values = {
+        "region": "naconf",
+        "year": "2017",
+        "month": "7",
+        "start": "0100",
+        "stop": "1800",
+        "station": "72451",
+    }
 
-    write_soundings(values, 'soundingdir')
-    soundingdir = 'soundingdir'
-    out=read_soundings(soundingdir)
+    # naconf, samer, pac, nz, ant, np, europe,africa, seasia, mideast
+
+    write_soundings(values, "soundingdir")
+    soundingdir = "soundingdir"
+    out = read_soundings(soundingdir)
     print(list(out.keys()))
-    
-    

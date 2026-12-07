@@ -48,9 +48,10 @@ argument. To change a value, make a new instance:
 
 ```python
 triple = WaterConstants(T0=273.16, e0=611.2)
-esat(300., c=triple)
+esat(300.0, c=triple)
 
 import dataclasses
+
 dataclasses.replace(DEFAULT, Lv0=2.5e6)
 ```
 
@@ -68,12 +69,12 @@ import numpy as np
 
 @dataclass(frozen=True)
 class WaterConstants:
-    T0: float = 273.15     # reference temperature (K)
-    e0: float = 610.7      # saturation vapor pressure at T0 (Pa)
-    Lv0: float = 2.501e6   # latent heat of vaporization at T0 (J/kg)
-    cpv: float = 1870.0    # specific heat of water vapor, const. pressure (J/kg/K)
-    cl: float = 4190.0     # specific heat of liquid water (J/kg/K)
-    Rv: float = 461.5      # gas constant for water vapor (J/kg/K)
+    T0: float = 273.15  # reference temperature (K)
+    e0: float = 610.7  # saturation vapor pressure at T0 (Pa)
+    Lv0: float = 2.501e6  # latent heat of vaporization at T0 (J/kg)
+    cpv: float = 1870.0  # specific heat of water vapor, const. pressure (J/kg/K)
+    cl: float = 4190.0  # specific heat of liquid water (J/kg/K)
+    Rv: float = 461.5  # gas constant for water vapor (J/kg/K)
 
 
 DEFAULT = WaterConstants()
@@ -88,8 +89,9 @@ def esat(T, c=DEFAULT):
     """Saturation vapor pressure (Pa) from integrated Clausius-Clapeyron."""
     T = np.asarray(T, dtype=float)
     dc = c.cpv - c.cl
-    log_ratio = ((c.Lv0 - dc * c.T0) / c.Rv * (1.0 / c.T0 - 1.0 / T)
-                 + dc / c.Rv * np.log(T / c.T0))
+    log_ratio = (c.Lv0 - dc * c.T0) / c.Rv * (
+        1.0 / c.T0 - 1.0 / T
+    ) + dc / c.Rv * np.log(T / c.T0)
     return c.e0 * np.exp(log_ratio)
 ```
 
@@ -100,8 +102,8 @@ Usage:
 ```python
 from cloudlib.thermo.clausius import WaterConstants, dedT, esat
 
-esat(300.)                 # ~3530 Pa
-dedT(300., esat(300.))     # ~212 Pa/K
+esat(300.0)  # ~3530 Pa
+dedT(300.0, esat(300.0))  # ~212 Pa/K
 ```
 
 ## 6. Adding the module to cloudlib
@@ -162,8 +164,8 @@ def dws_dt(T, p, dTdt, dpdt, eps=0.622, c=DEFAULT):
 the dry adiabatic rate, so dT/dt = −9.8e-3 K/s and dp/dt = −ρgw ≈ −11.4 Pa/s:
 
 ```python
-ws(300., 1e5)                       # 0.02195 kg/kg (~22 g/kg)
-dws_dt(300., 1e5, -0.0098, -11.4)   # -1.045e-5 kg/kg/s
+ws(300.0, 1e5)  # 0.02195 kg/kg (~22 g/kg)
+dws_dt(300.0, 1e5, -0.0098, -11.4)  # -1.045e-5 kg/kg/s
 ```
 
 w_s drops by about 0.6 g/kg per minute. Cooling lowers w_s, and falling

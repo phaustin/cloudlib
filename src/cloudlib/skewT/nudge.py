@@ -1,14 +1,13 @@
-
 import numpy as np
 
 
 def nudge(Vec):
     """
-    
+
     Returns an array with the same entires as Vec (1D array), except
     all entries that are equal (within a tolerance) are "nudged" (one of the
     entires is increased by a percentage).
-    
+
     Tests
     - - - -
     >>> p = np.array([1.,1.,2.,3.,3.,4.])
@@ -27,14 +26,17 @@ def nudge(Vec):
     """
 
     newVec = Vec.copy()
-    hit, = np.where(np.abs(np.diff(Vec)) < 1.e-8)
+    (hit,) = np.where(np.abs(np.diff(Vec)) < 1.0e-8)
     if hit.size > 0:
-        newVec[hit+1] = Vec[hit] + 1.e-3*Vec[hit]
+        newVec[hit + 1] = Vec[hit] + 1.0e-3 * Vec[hit]
     return newVec
+
 
 def _test():
     import doctest
+
     doctest.testmod()
 
+
 if __name__ == "__main__":
-     _test()	
+    _test()

@@ -30,7 +30,7 @@ def test_clausius_esat_and_dedT():
     # reference point reproduces e0
     assert np.isclose(esat(273.15), 610.7)
     # agrees with the empirical find_esat to within 0.5% over 250-310 K
-    T = np.linspace(250., 310., 13)
+    T = np.linspace(250.0, 310.0, 13)
     assert np.allclose(esat(T), find_esat(T), rtol=5e-3)
     # dedT uses the same Lv(T) that esat integrates, so it matches a
     # centered finite difference of esat at all temperatures
@@ -42,16 +42,15 @@ def test_clausius_esat_and_dedT():
 def test_clausius_ws_and_dws_dt():
     from cloudlib.thermo.clausius import dws_dt, esat, ws
 
-    assert np.isclose(ws(300., 1e5), 0.622 * esat(300.) / 1e5)
+    assert np.isclose(ws(300.0, 1e5), 0.622 * esat(300.0) / 1e5)
     # dws_dt matches a finite difference of ws along a path
     # T(t) = T0 + dTdt*t, p(t) = p0 + dpdt*t, over 0-30 deg C
     T0 = np.linspace(273.15, 303.15, 7)
-    p0, dTdt, dpdt, h = 8.e4, -0.0098, -11.4, 1.e-2
-    fd = (ws(T0 + dTdt * h, p0 + dpdt * h)
-          - ws(T0 - dTdt * h, p0 - dpdt * h)) / (2 * h)
+    p0, dTdt, dpdt, h = 8.0e4, -0.0098, -11.4, 1.0e-2
+    fd = (ws(T0 + dTdt * h, p0 + dpdt * h) - ws(T0 - dTdt * h, p0 - dpdt * h)) / (2 * h)
     assert np.allclose(dws_dt(T0, p0, dTdt, dpdt), fd, rtol=1e-5)
     # pressure-only change: dws/dt = -ws * (dp/dt) / p
-    assert np.isclose(dws_dt(300., 1e5, 0., -11.4), ws(300., 1e5) * 11.4 / 1e5)
+    assert np.isclose(dws_dt(300.0, 1e5, 0.0, -11.4), ws(300.0, 1e5) * 11.4 / 1e5)
 
 
 def test_constants_frozen():
@@ -65,6 +64,6 @@ def test_constants_frozen():
     assert c.Tc == constants.Tc == 273.15
     assert np.isclose(c.delta, (1 - c.eps) / c.eps)
     with pytest.raises(dataclasses.FrozenInstanceError):
-        c.Rd = 0.
+        c.Rd = 0.0
     with pytest.raises(TypeError):
-        constants(Rd=0.)
+        constants(Rd=0.0)
