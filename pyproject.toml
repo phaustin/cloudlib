@@ -67,7 +67,7 @@ jupyter-book = "<2"
 mystmd = "*"
 myst-parser = ">=3.0.1,<4"
 typst = ">=0.15.1,<0.16"
-gen_utils = ">=0.3.1,<0.4"
+gen_utils = ">=0.3.2,<0.4"   # 0.3.2: type annotations (py.typed)
 pytest = "*"
 rattler-build = "*"
 setuptools_scm = "*"

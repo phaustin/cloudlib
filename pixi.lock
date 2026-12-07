@@ -384,7 +384,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xarray-2026.9.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zarr-3.4.2-pyhc364b38_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.1-pyh4616a5c_0.conda
+      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.2-pyh4616a5c_0.conda
       - pypi: ./
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -736,7 +736,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zeromq-4.3.5-h6eb0046_12.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
-      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.1-pyh4616a5c_0.conda
+      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.2-pyh4616a5c_0.conda
       - pypi: ./
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -1079,7 +1079,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
-      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.1-pyh4616a5c_0.conda
+      - conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.2-pyh4616a5c_0.conda
       - pypi: ./
       - pypi: https://files.pythonhosted.org/packages/17/6c/a776888ce618bee54fbde26172f0f46ac1da70d27b63861797fe78e1904b/scipy-1.18.1-cp315-cp315-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/1d/fc/13d84a0b63f6e1c1374d3b455e5f54fae8a4ba69b873829d72c84de96ec4/pandas-3.1.1-cp315-cp315-win_amd64.whl
@@ -11344,9 +11344,9 @@ packages:
     - zstd >=1.5.7,<1.6.0a0
   size: 387535
   timestamp: 1786599623274
-- conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.1-pyh4616a5c_0.conda
-  sha256: a1509c52fed8d46742154b8ad9b27033da18eb1042801408e3ffc26297ee2fb3
-  md5: 24b84e861941d4b17e0842766f1c2c23
+- conda: https://conda.anaconda.org/eoas_ubc/noarch/gen_utils-0.3.2-pyh4616a5c_0.conda
+  sha256: a17570fd8b327148b1b3b86f29eea906313eb5e1114eba6ea6e0378e991c21e5
+  md5: bde1b8a87b5baad4e705fcfdd81cfa1d
   depends:
   - python >=3.10
   - numpy
@@ -11358,8 +11358,8 @@ packages:
   - jupytext
   - python
   license: BSD-3-Clause
-  size: 20269
-  timestamp: 1795397271323
+  size: 29403
+  timestamp: 1796674497380
 - pypi: ./
   name: cloudlib
   requires_dist:
