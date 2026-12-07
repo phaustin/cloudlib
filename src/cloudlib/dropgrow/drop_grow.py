@@ -5,6 +5,7 @@ calculate the grow history of droplet categories in a constant velocity updraft
 import datetime
 import json
 from collections import OrderedDict as od
+from typing import Protocol
 
 import numpy as np
 import pandas as pd
@@ -12,13 +13,34 @@ from gen_utils.utils.helper_funs import find_centers, make_tuple
 from matplotlib import pyplot as plt
 from scipy.integrate import odeint
 
+from .._typing import FloatArray
 from ..thermo.constants import constants as c
 from ..thermo.rootfinder import find_interval, fzero
 from ..thermo.thermfn import find_esat, find_lv
-from .aerolib import create_koehler, lognormal
+from .aerolib import KoehlerFun, create_koehler, lognormal
 
 
-def find_diff(logr, S_target, m, koehler_fun):
+class CloudVars(Protocol):
+    """
+    Fields of cloud_tup read while integrating, e.g. the namedtuple
+    make_tuple(cloud_vars) built in __main__ below.
+    """
+
+    @property
+    def ndist(self) -> FloatArray: ...  # droplet number in each bin (#/kg)
+    @property
+    def masses(self) -> FloatArray: ...  # aerosol mass in each bin (kg)
+    @property
+    def dry_radius(self) -> list[float]: ...  # dry aerosol radius (m)
+    @property
+    def koehler_fun(self) -> KoehlerFun: ...
+    @property
+    def rt(self) -> float: ...  # total water mixing ratio (kg/kg)
+    @property
+    def wvel(self) -> float: ...  # updraft velocity (m/s)
+
+
+def find_diff(logr: float, S_target: float, m: float, koehler_fun: KoehlerFun) -> float:
     """
     zero function for rootfinder
 
@@ -45,7 +67,7 @@ def find_diff(logr, S_target, m, koehler_fun):
     return S_target - koehler_fun(r, m)
 
 
-def rlcalc(var_vec, cloud_tup, nvars=3):
+def rlcalc(var_vec: FloatArray, cloud_tup: CloudVars, nvars: int = 3) -> float:
     """
     calculate the liquid water by integrating n(r)r**3
 
@@ -68,7 +90,7 @@ def rlcalc(var_vec, cloud_tup, nvars=3):
     return rl
 
 
-def Scalc(var_vec, cloud_tup):
+def Scalc(var_vec: FloatArray, cloud_tup: CloudVars) -> float:
     """
     calculate the environmental saturation using conservation
     of total water mixing ratio cloud_top.rt and the current
@@ -98,7 +120,9 @@ def Scalc(var_vec, cloud_tup):
     return Sout
 
 
-def find_derivs(var_vec, the_time, cloud_tup):
+def find_derivs(
+    var_vec: FloatArray, the_time: float, cloud_tup: CloudVars
+) -> FloatArray:
     """
     calcuate derivatives of var_vec
 
@@ -159,7 +183,9 @@ def find_derivs(var_vec, the_time, cloud_tup):
     return deriv_vec
 
 
-def rlderiv(var_vec, deriv_vec, cloud_tup, nvars=3):
+def rlderiv(
+    var_vec: FloatArray, deriv_vec: FloatArray, cloud_tup: CloudVars, nvars: int = 3
+) -> float:
     """
     calculate the time derivative of the liquid water content
     using drop_grow.pdf eqn 21b
@@ -299,7 +325,7 @@ if __name__ == "__main__":
             output.to_csv(store)
 
         metadata_name = f"{input_dict['output_file']}.json"
-        date = datetime.datetime.now().strftime("%Y-%M-%d")
+        date = datetime.datetime.now().strftime("%Y-%m-%d")
         with open(metadata_name, "w") as meta:
             history = f"file produced by drop_grow.py on {date}"
             print("history: ", history)

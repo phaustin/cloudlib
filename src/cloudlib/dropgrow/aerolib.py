@@ -2,12 +2,50 @@
 calculate lognormal aerosol mass/number distributions
 """
 
+from collections.abc import Callable
+from typing import Protocol, overload
+
 import numpy as np
 
+from .._typing import FloatArray, FloatOrArray
 from ..thermo.constants import constants as c
 
+# saturation ratio over a solution drop, as a function of
+# radius r (m) and aerosol mass m (kg)
+KoehlerFun = Callable[[float, float], float]
 
-def lognormal(x, mu, sigma):
+
+class Aerosol(Protocol):
+    """
+    Aerosol constants read by the Koehler functions, e.g. the namedtuple
+    make_tuple(input_dict["aerosol"]).
+    """
+
+    @property
+    def Sigma(self) -> float: ...  # surface tension (N/m)
+    @property
+    def vanHoff(self) -> float: ...  # van 't Hoff factor
+    @property
+    def Ms(self) -> float: ...  # molecular weight of the solute (g/mol)
+    @property
+    def Mw(self) -> float: ...  # molecular weight of water (g/mol)
+
+
+class Parcel(Protocol):
+    """
+    Parcel conditions read by the Koehler functions, e.g. the namedtuple
+    make_tuple(input_dict["initial_conditions"]).
+    """
+
+    @property
+    def Tinit(self) -> float: ...  # temperature (K)
+
+
+@overload
+def lognormal(x: float, mu: float, sigma: float) -> float: ...
+@overload
+def lognormal(x: FloatOrArray, mu: float, sigma: float) -> FloatArray: ...
+def lognormal(x: FloatOrArray, mu: float, sigma: float) -> FloatOrArray:
     """
     Calculate lognormal distribution for variable x
 
@@ -36,7 +74,7 @@ def lognormal(x, mu, sigma):
     return out
 
 
-def create_koehler(aero, parcel):
+def create_koehler(aero: Aerosol, parcel: Parcel) -> KoehlerFun:
     """
     generate a koehler function for specific aerosol/parcel conditions
 
@@ -59,7 +97,7 @@ def create_koehler(aero, parcel):
 
     """
 
-    def find_S(r, m):
+    def find_S(r: float, m: float) -> float:
         """
         Parameters
         ----------
@@ -89,7 +127,7 @@ def create_koehler(aero, parcel):
     return find_S
 
 
-def find_koehler_coeffs(aero, parcel):
+def find_koehler_coeffs(aero: Aerosol, parcel: Parcel) -> tuple[float, float]:
     """
 
     Returns the a, b coefficients for the approximate Koehler eqn

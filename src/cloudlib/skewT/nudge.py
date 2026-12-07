@@ -1,7 +1,9 @@
 import numpy as np
 
+from .._typing import FloatArray
 
-def nudge(Vec):
+
+def nudge(Vec: FloatArray) -> FloatArray:
     """
 
     Returns an array with the same entires as Vec (1D array), except
@@ -32,7 +34,7 @@ def nudge(Vec):
     return newVec
 
 
-def _test():
+def _test() -> None:
     import doctest
 
     doctest.testmod()

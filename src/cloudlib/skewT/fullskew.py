@@ -2,10 +2,14 @@
 construct a skewT - ln P diagram with rsat and thetaes lines
 """
 
+from collections.abc import Callable, Sequence
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticks
 import numpy as np
+import numpy.typing as npt
+from matplotlib.axes import Axes
 
 from ..thermo.constants import constants as c
 from ..thermo.thermfn import (
@@ -16,8 +20,11 @@ from ..thermo.thermfn import (
     find_thetaet,
 )
 
+# contour levels for (temperature, rsat, theta, thetae)
+ContourLevels = tuple[npt.ArrayLike, npt.ArrayLike, npt.ArrayLike, npt.ArrayLike]
 
-def make_default_labels():
+
+def make_default_labels() -> ContourLevels:
     """
     set up the contour labels for temperature, rs, theta and theate::
 
@@ -47,7 +54,9 @@ def make_default_labels():
     return tempLabels, rsLabels, thetaLabels, thetaeLabels
 
 
-def find_corners(temps, press=1.0e3, skew=30.0):
+def find_corners(
+    temps: Sequence[float], press: float = 1.0e3, skew: float = 30.0
+) -> list[float]:
     """
     convert a pair of temperatures into skew plotting coordinates at a constant pressure level
 
@@ -70,11 +79,16 @@ def find_corners(temps, press=1.0e3, skew=30.0):
             x axis corners in plotting coordinates
 
     """
-    corners = convertTempToSkew(temps, press, skew)
+    corners = convertTempToSkew(np.asarray(temps, dtype=float), press, skew)
     return list(corners)
 
 
-def makeSkewWet(ax, corners=None, skew=30, label_fun=None):
+def makeSkewWet(
+    ax: Axes,
+    corners: Sequence[float] | None = None,
+    skew: float = 30,
+    label_fun: Callable[[], ContourLevels] | None = None,
+) -> tuple[Axes, float]:
     """
     draw a skew-T lnP diagram on an axis
 
@@ -229,7 +243,7 @@ def makeSkewWet(ax, corners=None, skew=30, label_fun=None):
     # ax.axis([skewLimits[0], skewLimits[1], 300, 1.e3])
     ax.set(ylim=(1000, 300), xlim=xcorners)
     ax.set_xticks(skewTickCoords)
-    ax.set_xticklabels(TempTickLabels)
+    ax.set_xticklabels([str(t) for t in TempTickLabels])
     ax.yaxis.grid(True, which="both")
 
     # ax.set_title('skew T - lnp chart')
@@ -241,7 +255,7 @@ def makeSkewWet(ax, corners=None, skew=30, label_fun=None):
     return ax, skew
 
 
-def plot_test():
+def plot_test() -> Axes:
     """
     create test plot when module is run
     """

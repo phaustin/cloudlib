@@ -661,8 +661,8 @@ def find_lcl(Td: float, T: float, p: float) -> tuple[float, float]:
     Emanuel 4.6.24 p. 130 and 4.6.22 p. 129
 
     """
-    hit = Td >= T
-    if hit is True:
+    # plain truth test: Td >= T gives np.True_ (not True) for numpy floats
+    if Td >= T:
         raise NameError("parcel is saturated at this pressure")
 
     e = find_esat(Td)

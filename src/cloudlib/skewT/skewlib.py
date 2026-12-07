@@ -6,12 +6,13 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticks
 import numpy as np
+from matplotlib.axes import Axes
 
 from cloudlib.thermo.constants import constants as c
 from cloudlib.thermo.thermfn import convertSkewToTemp, convertTempToSkew, find_theta
 
 
-def makeSkewDry(ax, skew=30):
+def makeSkewDry(ax: Axes, skew: float = 30) -> tuple[Axes, float]:
     """
     draw a skew-T lnP diagram on an axis
 
@@ -97,11 +98,11 @@ def makeSkewDry(ax, skew=30):
     TempTickCoords = np.arange(-15.0, 40.0, 5.0)
     skewTickCoords = convertTempToSkew(TempTickCoords, 1.0e3, skew)
     ax.set_xticks(skewTickCoords)
-    ax.set_xticklabels(TempTickLabels)
+    ax.set_xticklabels([str(t) for t in TempTickLabels])
 
     skewLimits = convertTempToSkew(np.array([-15.0, 35.0]), 1.0e3, skew)
 
-    ax.axis([skewLimits[0], skewLimits[1], 300, 1.0e3])
+    ax.axis((skewLimits[0], skewLimits[1], 300, 1.0e3))
     #
     # Create line labels
     #
@@ -121,7 +122,7 @@ def makeSkewDry(ax, skew=30):
     return ax, skew
 
 
-def plot_test():
+def plot_test() -> Axes:
     """
     create test plot when module is run
     """
