@@ -242,7 +242,7 @@ def make_frames(
 
 #
 # the Wyoming site retired http://weather.uwyo.edu/cgi-bin/sounding in 2025;
-# the replacement returns one sounding per request (404 if none at that time)
+# the replacement returns one sounding per request (400 or 404 if none at that time)
 #
 WYOMING_URL = (
     "https://weather.uwyo.edu/wsgi/sounding?datetime={time}&id={station}&type=TEXT:LIST"
@@ -395,8 +395,11 @@ def write_soundings(input_dict: Mapping[str, Any], outputdir: str | Path) -> Non
             time=the_time.strftime("%Y-%m-%d %H:%M:%S"), station=input_dict["station"]
         )
         response = get_with_retry(url)
-        if response.status_code == 404:
-            continue  # no sounding at this time
+        # no sounding at this time: the site has answered 404, and now
+        # answers 400 "Unable to retrieve the data ..."
+        if response.status_code in (400, 404):
+            print(f"no sounding for {the_time} (HTTP {response.status_code})")
+            continue
         response.raise_for_status()
         attrs, df = make_frame(response.text, the_time)
         sounding_dict[the_time] = df
