@@ -5,11 +5,12 @@ calculate the grow history of droplet categories in a constant velocity updraft
 import datetime
 import json
 from collections import OrderedDict as od
-from typing import Protocol
+from types import SimpleNamespace
+from typing import Protocol, cast
 
 import numpy as np
 import pandas as pd
-from gen_utils.utils.helper_funs import find_centers, make_tuple
+from gen_utils.utils.helper_funs import find_centers
 from matplotlib import pyplot as plt
 from scipy.integrate import odeint
 
@@ -17,13 +18,13 @@ from .._typing import FloatArray
 from ..thermo.constants import constants as c
 from ..thermo.rootfinder import find_interval, fzero
 from ..thermo.thermfn import find_esat, find_lv
-from .aerolib import KoehlerFun, create_koehler, lognormal
+from .aerolib import Aerosol, KoehlerFun, Parcel, create_koehler, lognormal
 
 
 class CloudVars(Protocol):
     """
-    Fields of cloud_tup read while integrating, e.g. the namedtuple
-    make_tuple(cloud_vars) built in __main__ below.
+    Fields of cloud_tup read while integrating, e.g. the
+    SimpleNamespace(**cloud_vars) built in __main__ below.
     """
 
     @property
@@ -76,7 +77,7 @@ def rlcalc(var_vec: FloatArray, cloud_tup: CloudVars, nvars: int = 3) -> float:
 
     var_vec: vector(float)
            vector of values to be integrated
-    cloud_top: namedtuple
+    cloud_tup: SimpleNamespace
         tuple of necessary coefficients
 
     nvars:  int
@@ -93,7 +94,7 @@ def rlcalc(var_vec: FloatArray, cloud_tup: CloudVars, nvars: int = 3) -> float:
 def Scalc(var_vec: FloatArray, cloud_tup: CloudVars) -> float:
     """
     calculate the environmental saturation using conservation
-    of total water mixing ratio cloud_top.rt and the current
+    of total water mixing ratio cloud_tup.rt and the current
     value of the liquid water mixing ratio rl
 
     Parameters
@@ -102,7 +103,7 @@ def Scalc(var_vec: FloatArray, cloud_tup: CloudVars) -> float:
     var_vec: vector(float)
         vector of values to be integrated
 
-    cloud_top: namedtuple
+    cloud_tup: SimpleNamespace
            tuple of necessary coefficients
 
     Returns
@@ -135,7 +136,7 @@ def find_derivs(
     the_time: float
        timestep
 
-    cloud_tup: namedtuple
+    cloud_tup: SimpleNamespace
            tuple of necessary coefficients
 
 
@@ -199,7 +200,7 @@ def rlderiv(
     deriv_vec: vector(float)
          derivatives of each of var_vec members
 
-    cloud_tup: namedtuple
+    cloud_tup: SimpleNamespace
            tuple of input coefficients
 
     nvars:  int
@@ -247,10 +248,10 @@ if __name__ == "__main__":
     cloud_vars["ndist"] = ndist
     cloud_vars["center_mass"] = center_mass
 
-    aero = make_tuple(input_dict["aerosol"])
-    parcel = make_tuple(input_dict["initial_conditions"])
+    aero = SimpleNamespace(**input_dict["aerosol"])
+    parcel = SimpleNamespace(**input_dict["initial_conditions"])
 
-    koehler_fun = create_koehler(aero, parcel)
+    koehler_fun = create_koehler(cast(Aerosol, aero), cast(Parcel, parcel))
 
     S_target = parcel.Sinit
     logr_start = np.log(0.1e-6)
@@ -288,7 +289,7 @@ if __name__ == "__main__":
     var_vec[-2] = parcel.Pinit
     var_vec[-1] = parcel.Zinit
 
-    cloud_tup = make_tuple(cloud_vars)
+    cloud_tup = cast(CloudVars, SimpleNamespace(**cloud_vars))
     # calculate the total water (kg/kg)
     rl = rlcalc(var_vec, cloud_tup)
     e = parcel.Sinit * find_esat(parcel.Tinit)
@@ -297,7 +298,7 @@ if __name__ == "__main__":
     cloud_vars["rt"] = rv + rl
     cloud_vars["wvel"] = parcel.wvel
 
-    cloud_tup = make_tuple(cloud_vars)
+    cloud_tup = cast(CloudVars, SimpleNamespace(**cloud_vars))
 
     var_out = []
     time_out = []

@@ -17,8 +17,8 @@ KoehlerFun = Callable[[float, float], float]
 
 class Aerosol(Protocol):
     """
-    Aerosol constants read by the Koehler functions, e.g. the namedtuple
-    make_tuple(input_dict["aerosol"]).
+    Aerosol constants read by the Koehler functions, e.g. the
+    SimpleNamespace(**input_dict["aerosol"]).
     """
 
     @property
@@ -33,8 +33,8 @@ class Aerosol(Protocol):
 
 class Parcel(Protocol):
     """
-    Parcel conditions read by the Koehler functions, e.g. the namedtuple
-    make_tuple(input_dict["initial_conditions"]).
+    Parcel conditions read by the Koehler functions, e.g. the
+    SimpleNamespace(**input_dict["initial_conditions"]).
     """
 
     @property
@@ -81,10 +81,10 @@ def create_koehler(aero: Aerosol, parcel: Parcel) -> KoehlerFun:
     Parameters
     ----------
 
-    aero: namedtuple
+    aero: SimpleNamespace
       constants used for the aerosol terms in the Koehler equation
 
-    parcel: namedtjuple
+    parcel: SimpleNamespace
           constants used for the thermodynmaic terms in the
           droplet growth/Koehler equations
 
@@ -135,10 +135,10 @@ def find_koehler_coeffs(aero: Aerosol, parcel: Parcel) -> tuple[float, float]:
     Parameters
     ----------
 
-    aero: namedtuple
+    aero: SimpleNamespace
       constants used for the aerosol terms in the Koehler equation
 
-    parcel: namedtjuple
+    parcel: SimpleNamespace
           constants used for the thermodynmaic terms in the
           droplet growth/Koehler equations
 

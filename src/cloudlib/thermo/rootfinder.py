@@ -3,10 +3,10 @@ Two convenience functions for rootfinding
 """
 
 from collections.abc import Callable, Sequence
+from types import SimpleNamespace
 from typing import Any, cast
 
 import numpy as np
-from gen_utils.utils.helper_funs import make_tuple
 from scipy import optimize
 
 from .._typing import FloatArray
@@ -72,11 +72,9 @@ def find_interval(
     if failed:
         #
         # load the debugging information into the BracketError exception as a
-        # namedtuple
+        # SimpleNamespace
         #
-        extra_info = make_tuple(
-            {"a": a, "b": b, "fa": fa, "fb": fb, "x": x, "dx": dx, "args": args}
-        )
+        extra_info = SimpleNamespace(a=a, b=b, fa=fa, fb=fb, x=x, dx=dx, args=args)
         raise BracketError(
             "Couldn't find a suitable range. Providing extra_info",
             extra_info=extra_info,

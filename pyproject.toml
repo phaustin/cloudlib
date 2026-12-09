@@ -75,6 +75,7 @@ anaconda-auth = "*"
 sphinx = ">=7.4.7,<8"
 sphinx-rtd-theme = ">=3.1.0,<4"
 pyright = ">=1.1.414,<2"
+ty = ">=1.3.0,<2"
 
 [tool.pixi.tasks]
 build-conda = "rm -rf output && rattler-build build --recipe recipe/recipe.yaml --output-dir output -c conda-forge -c eoas_ubc"
@@ -95,5 +96,13 @@ venv = "default"
 # (float or array)->array overload; the overlap is deliberate (the first
 # match wins, as in numpy's own stubs), so don't report it.
 reportOverlappingOverload = false
+
+# type checking: ty (run "ty check" from the repo root); mirrors [tool.pyright]
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.environment]
+python-version = "3.10"
+python = ".pixi/envs/default"
 
 

@@ -16,3 +16,11 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+
+      # ty, also from the pixi environment; settings are in [tool.ty]
+      - id: ty
+        name: ty
+        entry: pixi run --manifest-path pyproject.toml ty check
+        language: system
+        types: [python]
+        pass_filenames: false

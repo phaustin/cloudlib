@@ -220,8 +220,7 @@ def make_frames(
     # station values, taken from the last sounding on the page
     units: list[str] = []
     the_id, lat, lon, elev = "", np.nan, np.nan, np.nan
-    evens = np.arange(0, len(keep), 2)
-    for count in evens:
+    for count in range(0, len(keep), 2):
         df, units = parse_data(keep[count])
         theDate, the_id, lat, lon, elev = parse_header(keep[count + 1])
         sounding_dict[theDate] = df
