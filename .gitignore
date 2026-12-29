@@ -6,3 +6,4 @@
 
 src/cloudlib/_version.py
 output/
+/builddir/
