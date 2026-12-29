@@ -85,19 +85,25 @@ everything else:
 ```bash
 pixi run test            # run the tests
 pixi run build-conda     # run the tests, then build and test the conda package
+pixi run build-conda-dev # the same, for a commit without a release tag
 ```
 
 The new package is `output/noarch/cloudlib-<version>-<hash>_0.conda`. Each
 build deletes the old `output/` folder first.
 
-Both tasks are driven by [Meson](https://mesonbuild.com) (see `meson.build`),
+`build-conda` stops unless the current commit has the `v*` tag that matches the
+version in `recipe/recipe.yaml`, so a package can't be built with an old version
+number. For a test build of any other commit, use `build-conda-dev`. That
+package still carries the recipe's version, so don't upload it.
+
+These tasks are driven by [Meson](https://mesonbuild.com) (see `meson.build`),
 which runs pytest and then rattler-build with `recipe/recipe.yaml`. To run the
 steps separately, from inside `pixi shell`:
 
 ```bash
 meson setup builddir              # once
 meson test -C builddir            # pytest
-meson compile -C builddir conda   # the conda package
+meson compile -C builddir conda   # the conda package; set BUILD_UNTAGGED=1 to skip the tag check
 ```
 
 ### Checking Linux and Windows

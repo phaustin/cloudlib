@@ -30,4 +30,4 @@ jobs:
           locked: true     # fail if pixi.lock is out of date with pyproject.toml
 
       - name: run the tests, then build and test the conda package
-        run: pixi run build-conda
+        run: pixi run build-conda-dev   # the branch needn't be tagged
