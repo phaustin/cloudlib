@@ -12,7 +12,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=57a07b69"></script>
       <script src="../../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -89,8 +89,8 @@
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.dropgrow.aerolib.Aerosol">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Aerosol</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Aerosol constants read by the Koehler functions, e.g. the namedtuple</span>
-<span class="sd">    make_tuple(input_dict["aerosol"]).</span>
+<span class="sd">    Aerosol constants read by the Koehler functions, e.g. the</span>
+<span class="sd">    SimpleNamespace(**input_dict["aerosol"]).</span>
 <span class="sd">    """</span>
 
     <span class="nd">@property</span>
@@ -108,8 +108,8 @@
 <a class="viewcode-back" href="../../../full_listing.html#cloudlib.dropgrow.aerolib.Parcel">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Parcel</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Parcel conditions read by the Koehler functions, e.g. the namedtuple</span>
-<span class="sd">    make_tuple(input_dict["initial_conditions"]).</span>
+<span class="sd">    Parcel conditions read by the Koehler functions, e.g. the</span>
+<span class="sd">    SimpleNamespace(**input_dict["initial_conditions"]).</span>
 <span class="sd">    """</span>
 
     <span class="nd">@property</span>
@@ -162,10 +162,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    aero: namedtuple</span>
+<span class="sd">    aero: SimpleNamespace</span>
 <span class="sd">      constants used for the aerosol terms in the Koehler equation</span>
 
-<span class="sd">    parcel: namedtjuple</span>
+<span class="sd">    parcel: SimpleNamespace</span>
 <span class="sd">          constants used for the thermodynmaic terms in the</span>
 <span class="sd">          droplet growth/Koehler equations</span>
 
@@ -219,10 +219,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    aero: namedtuple</span>
+<span class="sd">    aero: SimpleNamespace</span>
 <span class="sd">      constants used for the aerosol terms in the Koehler equation</span>
 
-<span class="sd">    parcel: namedtjuple</span>
+<span class="sd">    parcel: SimpleNamespace</span>
 <span class="sd">          constants used for the thermodynmaic terms in the</span>
 <span class="sd">          droplet growth/Koehler equations</span>
 

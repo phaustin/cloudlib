@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=57a07b69"></script>
       <script src="_static/doctools.js?v=9a2dae69"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -1353,15 +1353,15 @@ will be overwritten if it exists</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="cloudlib.dropgrow.aerolib.Aerosol">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cloudlib.dropgrow.aerolib.</span></span><span class="sig-name descname"><span class="pre">Aerosol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/dropgrow/aerolib.html#Aerosol"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.dropgrow.aerolib.Aerosol" title="Link to this definition"></a></dt>
-<dd><p>Aerosol constants read by the Koehler functions, e.g. the namedtuple
-make_tuple(input_dict[“aerosol”]).</p>
+<dd><p>Aerosol constants read by the Koehler functions, e.g. the
+SimpleNamespace(<a href="#id1"><span class="problematic" id="id2">**</span></a>input_dict[“aerosol”]).</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="cloudlib.dropgrow.aerolib.Parcel">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cloudlib.dropgrow.aerolib.</span></span><span class="sig-name descname"><span class="pre">Parcel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/dropgrow/aerolib.html#Parcel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.dropgrow.aerolib.Parcel" title="Link to this definition"></a></dt>
-<dd><p>Parcel conditions read by the Koehler functions, e.g. the namedtuple
-make_tuple(input_dict[“initial_conditions”]).</p>
+<dd><p>Parcel conditions read by the Koehler functions, e.g. the
+SimpleNamespace(<a href="#id3"><span class="problematic" id="id4">**</span></a>input_dict[“initial_conditions”]).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1394,8 +1394,8 @@ make_tuple(input_dict[“initial_conditions”]).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>aero</strong> (<em>namedtuple</em>) – constants used for the aerosol terms in the Koehler equation</p></li>
-<li><p><strong>parcel</strong> (<em>namedtjuple</em>) – constants used for the thermodynmaic terms in the
+<li><p><strong>aero</strong> (<em>SimpleNamespace</em>) – constants used for the aerosol terms in the Koehler equation</p></li>
+<li><p><strong>parcel</strong> (<em>SimpleNamespace</em>) – constants used for the thermodynmaic terms in the
 droplet growth/Koehler equations</p></li>
 </ul>
 </dd>
@@ -1415,8 +1415,8 @@ droplet growth/Koehler equations</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>aero</strong> (<em>namedtuple</em>) – constants used for the aerosol terms in the Koehler equation</p></li>
-<li><p><strong>parcel</strong> (<em>namedtjuple</em>) – constants used for the thermodynmaic terms in the
+<li><p><strong>aero</strong> (<em>SimpleNamespace</em>) – constants used for the aerosol terms in the Koehler equation</p></li>
+<li><p><strong>parcel</strong> (<em>SimpleNamespace</em>) – constants used for the thermodynmaic terms in the
 droplet growth/Koehler equations</p></li>
 </ul>
 </dd>
@@ -1437,8 +1437,8 @@ droplet growth/Koehler equations</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="cloudlib.dropgrow.drop_grow.CloudVars">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cloudlib.dropgrow.drop_grow.</span></span><span class="sig-name descname"><span class="pre">CloudVars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cloudlib/dropgrow/drop_grow.html#CloudVars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.dropgrow.drop_grow.CloudVars" title="Link to this definition"></a></dt>
-<dd><p>Fields of cloud_tup read while integrating, e.g. the namedtuple
-make_tuple(cloud_vars) built in __main__ below.</p>
+<dd><p>Fields of cloud_tup read while integrating, e.g. the
+SimpleNamespace(<a href="#id1"><span class="problematic" id="id2">**</span></a>cloud_vars) built in __main__ below.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1471,7 +1471,7 @@ make_tuple(cloud_vars) built in __main__ below.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>var_vec</strong> (<em>vector</em><em>(</em><em>float</em><em>)</em>) – vector of values to be integrated</p></li>
-<li><p><strong>cloud_top</strong> (<em>namedtuple</em>) – tuple of necessary coefficients</p></li>
+<li><p><strong>cloud_tup</strong> (<em>SimpleNamespace</em>) – tuple of necessary coefficients</p></li>
 <li><p><strong>nvars</strong> (<em>int</em>) – number of bulk thermodynamic variables (i.e. number of variables
 that are not droplet radii</p></li>
 </ul>
@@ -1483,13 +1483,13 @@ that are not droplet radii</p></li>
 <dt class="sig sig-object py" id="cloudlib.dropgrow.drop_grow.Scalc">
 <span class="sig-prename descclassname"><span class="pre">cloudlib.dropgrow.drop_grow.</span></span><span class="sig-name descname"><span class="pre">Scalc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var_vec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cloud_tup</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cloudlib.dropgrow.drop_grow.CloudVars" title="cloudlib.dropgrow.drop_grow.CloudVars"><span class="pre">CloudVars</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="_modules/cloudlib/dropgrow/drop_grow.html#Scalc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cloudlib.dropgrow.drop_grow.Scalc" title="Link to this definition"></a></dt>
 <dd><p>calculate the environmental saturation using conservation
-of total water mixing ratio cloud_top.rt and the current
+of total water mixing ratio cloud_tup.rt and the current
 value of the liquid water mixing ratio rl</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>var_vec</strong> (<em>vector</em><em>(</em><em>float</em><em>)</em>) – vector of values to be integrated</p></li>
-<li><p><strong>cloud_top</strong> (<em>namedtuple</em>) – tuple of necessary coefficients</p></li>
+<li><p><strong>cloud_tup</strong> (<em>SimpleNamespace</em>) – tuple of necessary coefficients</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1510,7 +1510,7 @@ value of the liquid water mixing ratio rl</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>var_vec</strong> (<em>vector</em><em>(</em><em>float</em><em>)</em>) – vector of values to be integrated</p></li>
 <li><p><strong>the_time</strong> (<em>float</em>) – timestep</p></li>
-<li><p><strong>cloud_tup</strong> (<em>namedtuple</em>) – tuple of necessary coefficients</p></li>
+<li><p><strong>cloud_tup</strong> (<em>SimpleNamespace</em>) – tuple of necessary coefficients</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1532,7 +1532,7 @@ using drop_grow.pdf eqn 21b</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>var_vec</strong> (<em>vector</em><em>(</em><em>float</em><em>)</em>) – vector of values to be integrated</p></li>
 <li><p><strong>deriv_vec</strong> (<em>vector</em><em>(</em><em>float</em><em>)</em>) – derivatives of each of var_vec members</p></li>
-<li><p><strong>cloud_tup</strong> (<em>namedtuple</em>) – tuple of input coefficients</p></li>
+<li><p><strong>cloud_tup</strong> (<em>SimpleNamespace</em>) – tuple of input coefficients</p></li>
 <li><p><strong>nvars</strong> (<em>int</em>) – number of bulk thermodynamic variables (i.e. number of variables
 that are not droplet radii</p></li>
 </ul>
